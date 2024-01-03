@@ -28,6 +28,7 @@ use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
 use OCP\Files\Mount\IMountPoint;
 use OCP\Files\Storage\IStorage;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -132,6 +133,7 @@ class LockServiceTest extends TestCase {
 		return new LockService(
 			$this->createMock(IL10N::class),
 			$this->createMock(IUserManager::class),
+			$this->createMock(IGroupManager::class),
 			$locksRequest ?? $this->createMock(LocksRequest::class),
 			$this->createMock(FileService::class),
 			$this->createMock(IAppConfig::class),
