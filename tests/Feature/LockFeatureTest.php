@@ -468,9 +468,9 @@ class LockFeatureTest extends TestCase {
 	 * LockService::lock() actually stores for the two "never expires" configs.
 	 */
 	public function testInfiniteLockReportsStandardWebdavTimeoutAsInfinite(): void {
-		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(-60))->toLockInfo()->timeout);
-		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(0))->toLockInfo()->timeout);
-		self::assertSame(30 * 60, (new FileLock(30 * 60))->toLockInfo()->timeout);
+		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock())->setTimeout(-60)->toLockInfo()->timeout);
+		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock())->setTimeout(0)->toLockInfo()->timeout);
+		self::assertSame(30 * 60, (new FileLock())->setTimeout(30 * 60)->toLockInfo()->timeout);
 	}
 
 	public function testLockApp(): void {
@@ -726,8 +726,13 @@ class LockFeatureTest extends TestCase {
 	}
 
 	private function deleteTestFiles(\OCP\Files\Folder $folder): void {
+		$lockService = \OCP\Server::get(LockService::class);
+		$lockService->removeLocks(\OCP\Server::get(\OCA\FilesLock\Db\LocksRequest::class)->getAll());
 		foreach (self::TEST_FILES as $filename) {
-			$folder->delete($filename);
+			try {
+				$folder->get($filename)->delete();
+			} catch (\OCP\Files\NotFoundException) {
+			}
 		}
 	}
 
