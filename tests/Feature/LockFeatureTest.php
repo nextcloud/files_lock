@@ -14,7 +14,6 @@ use OCA\FilesLock\DAV\LockBackend;
 use OCA\FilesLock\DAV\LockPlugin;
 use OCA\FilesLock\Exceptions\LockNotFoundException;
 use OCA\FilesLock\Model\FileLock;
-use OCA\FilesLock\Service\FileService;
 use OCA\FilesLock\Service\LockService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -22,6 +21,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Lock\LockContext;
+use OCP\Files\Node;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -439,11 +439,11 @@ class LockFeatureTest extends TestCase {
 	 * save fails although the client refreshed on schedule.
 	 */
 	public function testWebdavLockRefreshExtendsExpiry(): void {
-		$this->loginAndGetUserFolder(self::TEST_USER1)->newFile('test-file-dav-refresh', 'AAA');
+		$userFolder = $this->loginAndGetUserFolder(self::TEST_USER1);
+		$userFolder->newFile('test-file-dav-refresh', 'AAA');
 		$backend = new LockBackend(
-			\OCP\Server::get(FileService::class),
 			\OCP\Server::get(LockService::class),
-			false,
+			fn (string $uri): Node => $userFolder->get($uri),
 			\OCP\Server::get(IUserSession::class),
 		);
 		$lockInfo = new LockInfo();
