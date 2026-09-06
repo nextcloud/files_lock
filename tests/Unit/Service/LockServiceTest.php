@@ -11,6 +11,7 @@ namespace OCA\FilesLock\Tests\Unit\Service;
 
 use OCA\FilesLock\Db\LocksRequest;
 use OCA\FilesLock\Service\FileService;
+use OCA\FilesLock\Service\LockPolicy;
 use OCA\FilesLock\Service\LockService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
@@ -44,6 +45,7 @@ class LockServiceTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(IRootFolder::class),
+			new LockPolicy(),
 		);
 
 		$this->assertSame($expected, $service->getAppName('richdocuments'));
