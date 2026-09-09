@@ -15,7 +15,6 @@ use OCA\FilesLock\Service\LockPolicy;
 use OCA\FilesLock\Service\LockService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -40,7 +39,6 @@ class LockServiceTest extends TestCase {
 			$this->createMock(FileService::class),
 			$this->createMock(IAppConfig::class),
 			$appManager,
-			$this->createMock(IEventDispatcher::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IRequest::class),
 			$this->createMock(LoggerInterface::class),
