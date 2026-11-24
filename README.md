@@ -48,7 +48,7 @@ An access path is the mechanism used to create or remove a lock. Locks can be cr
 
   Native WebDAV locking is the token-based access path for Type 2 locks.
 
-  A `LOCK` request creates a token-owned lock and associates it with a WebDAV lock token. A subsequent `UNLOCK` request must provide that token.
+  A `LOCK` request creates a token-owned lock and associates it with a WebDAV lock token. A subsequent `UNLOCK` request must provide that token, and the requesting user needs update permission on the file unless they are the lock owner.
 
   A `LOCK` request that carries the token in its `If` header and has no body refreshes the lock: its expiry moves to the requested `Timeout` counted from the refresh, not from the original `LOCK`.
 
