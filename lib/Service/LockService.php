@@ -252,7 +252,7 @@ class LockService {
 		// Check the token for token based locks
 		if ($current->getType() === ILock::TYPE_TOKEN) {
 			// token holder can unlock
-			if ($isSameToken) {
+			if ($isSameToken && ($isSameUser || ($request->getNode()->getPermissions() & Constants::PERMISSION_UPDATE) !== 0)) {
 				return;
 			}
 			// file owner or lock owner can unlock
