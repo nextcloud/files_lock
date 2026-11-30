@@ -13,8 +13,6 @@ use OC\Console\CommandAdapter;
 use OCA\FilesLock\Command\Lock;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
-use OCP\Share\IManager as IShareManager;
-use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -70,10 +68,7 @@ class CommandTest extends LockTestCase {
 		$shared = $this->loginAndGetUserFolder(self::USER2)->get('cli-force.txt');
 		$this->lockManager->lock(new LockContext($shared, ILock::TYPE_USER, self::USER2));
 
-		$shareManager = \OCP\Server::get(IShareManager::class);
-		foreach ($shareManager->getSharesBy(self::USER1, IShare::TYPE_USER, $file) as $share) {
-			$shareManager->deleteShare($share);
-		}
+		$this->revokeSharesSilently($file);
 		$this->logout();
 		$tester = $this->tester();
 

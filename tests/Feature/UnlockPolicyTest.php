@@ -19,7 +19,6 @@ use OCP\Files\File;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
 use OCP\PreConditionNotMetException;
-use OCP\Share\IManager as IShareManager;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -193,10 +192,7 @@ class UnlockPolicyTest extends LockTestCase {
 		$this->actAs(self::USER2);
 		$this->lockManager->lock(new LockContext($creator, ILock::TYPE_USER, self::USER2));
 
-		$shareManager = \OCP\Server::get(IShareManager::class);
-		foreach ($shareManager->getSharesBy(self::USER1, \OCP\Share\IShare::TYPE_USER, $owner) as $share) {
-			$shareManager->deleteShare($share);
-		}
+		$this->revokeSharesSilently($owner);
 		$this->actAs('');
 
 		$removed = $this->lockService()->unlockFile($owner->getId(), '', true);

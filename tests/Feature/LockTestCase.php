@@ -135,6 +135,16 @@ abstract class LockTestCase extends TestCase {
 		$this->lockService()->clearCache();
 	}
 
+	/**
+	 * Take the shares of a node away without the share events, which would
+	 * otherwise release the recipients' locks through ShareDeletedListener.
+	 */
+	protected function revokeSharesSilently(\OCP\Files\Node $node): void {
+		\OCP\Server::get(IDBConnection::class)->executeStatement(
+			'DELETE FROM `*PREFIX*share` WHERE `file_source` = ?', [$node->getId()]
+		);
+	}
+
 	protected function lockRowCount(int $fileId): int {
 		return (int)\OCP\Server::get(IDBConnection::class)->executeQuery(
 			'SELECT COUNT(*) FROM `*PREFIX*files_lock` WHERE `file_id` = ?', [$fileId]

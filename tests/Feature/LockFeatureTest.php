@@ -208,7 +208,7 @@ class LockFeatureTest extends TestCase {
 	public static function expiryTriggers(): array {
 		return [
 			'the cleanup job' => [static function (LockService $service, int $fileId): void {
-				$service->removeLocks($service->getDeprecatedLocks());
+				$service->removeLocksIfExpired($service->getExpiredLocks());
 			}],
 			'a single read' => [static function (LockService $service, int $fileId): void {
 				try {
@@ -268,7 +268,7 @@ class LockFeatureTest extends TestCase {
 		$this->toTheFuture(30 * 60 + 1);
 		$service = \OCP\Server::get(LockService::class);
 		$service->clearCache();
-		$service->removeLocks($service->getDeprecatedLocks());
+		$service->removeLocksIfExpired($service->getExpiredLocks());
 
 		$file = $this->loginAndGetUserFolder(self::TEST_USER1)->get('etag_test');
 		self::assertNotEquals($lockedEtag, $file->getEtag(), 'an app owned lock has no account to resolve through');
