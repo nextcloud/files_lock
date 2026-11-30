@@ -17,6 +17,7 @@
 		<file name="tests/stub.phpstub" preloadClasses="true"/>
 		<file name="tests/stubs/oc_files_storage_wrapper_wrapper.php"/>
 		<file name="tests/stubs/oc_files_storage_storage.php"/>
+		<file name="tests/stubs/oc_files_storage_dav.php"/>
 	</stubs>
 	<projectFiles>
 		<directory name="lib" />
@@ -29,13 +30,6 @@
 		<directory name="vendor-bin/psalm/vendor/" />
 	</extraFiles>
 	<issueHandlers>
-		<UndefinedClass>
-			<errorLevel type="suppress">
-				<referencedClass name="OC\*" />
-				<referencedClass name="OC" />
-				<referencedClass name="OC\Security\CSP\ContentSecurityPolicyNonceManager" />
-			</errorLevel>
-		</UndefinedClass>
 		<UndefinedDocblockClass>
 			<errorLevel type="suppress">
 				<referencedClass name="OC\*" />

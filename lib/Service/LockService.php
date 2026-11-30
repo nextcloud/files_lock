@@ -455,8 +455,10 @@ class LockService {
 				'token' => (string)($storage->getPropfindPropertyValue($path, Application::DAV_PROPERTY_LOCK_TOKEN) ?? ''),
 			]);
 
-			$remoteHost = parse_url($storage->getRemote(), PHP_URL_HOST);
-			$fileLock->setDisplayName($fileLock->getDisplayName() . '@' . $remoteHost);
+			if (method_exists($storage, 'getRemote')) {
+				$remoteHost = parse_url($storage->getRemote(), PHP_URL_HOST);
+				$fileLock->setDisplayName($fileLock->getDisplayName() . '@' . $remoteHost);
+			}
 
 			return $fileLock;
 		} catch (\Exception $e) {
