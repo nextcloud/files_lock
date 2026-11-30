@@ -14,6 +14,7 @@ use OCA\FilesLock\Capability;
 use OCA\FilesLock\ConfigLexicon;
 use OCA\FilesLock\Listeners\BeforeFileSystemSetupListener;
 use OCA\FilesLock\Listeners\LoadAdditionalScripts;
+use OCA\FilesLock\Listeners\NodeDeletedListener;
 use OCA\FilesLock\Listeners\PropfindPropertiesListener;
 use OCA\FilesLock\Listeners\ShareDeletedListener;
 use OCA\FilesLock\Listeners\UserChangedListener;
@@ -23,8 +24,11 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Files\Cache\CacheEntryRemovedEvent;
 use OCP\Files\Events\BeforeFileSystemSetupEvent;
 use OCP\Files\Events\BeforeRemotePropfindEvent;
+use OCP\Files\Events\Node\NodeDeletedEvent;
+use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
 use OCP\Share\Events\ShareDeletedEvent;
 use OCP\User\Events\UserChangedEvent;
@@ -32,6 +36,8 @@ use OCP\User\Events\UserDeletedEvent;
 
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'files_lock';
+
+	public const array SUPPORTED_LOCK_TYPES = [ILock::TYPE_USER, ILock::TYPE_APP, ILock::TYPE_TOKEN];
 
 	public const DAV_PROPERTY_LOCK = '{http://nextcloud.org/ns}lock';
 	public const DAV_PROPERTY_LOCK_OWNER_TYPE = '{http://nextcloud.org/ns}lock-owner-type';
@@ -72,6 +78,14 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(
 			ShareDeletedEvent::class,
 			ShareDeletedListener::class
+		);
+		$context->registerEventListener(
+			NodeDeletedEvent::class,
+			NodeDeletedListener::class
+		);
+		$context->registerEventListener(
+			CacheEntryRemovedEvent::class,
+			NodeDeletedListener::class
 		);
 		$context->registerConfigLexicon(ConfigLexicon::class);
 	}

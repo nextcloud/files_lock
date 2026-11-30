@@ -18,7 +18,7 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * occ files:lock: status, locking and unlocking.
+ * occ files:lock: status, locking, and forced unlock as an administrative operation.
  */
 #[Group(name: 'DB')]
 class CommandTest extends LockTestCase {
@@ -43,11 +43,57 @@ class CommandTest extends LockTestCase {
 		self::assertStringContainsString('locked by ' . self::USER1, $tester->getDisplay());
 	}
 
-	public function testUnlock(): void {
-		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('cli-unlock.txt', 'AAA');
+	public function testLockingAnAlreadyLockedFileFailsCleanly(): void {
+		$file = $this->sharedFile('cli-conflict.txt');
 		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::USER1));
 
-		self::assertSame(0, $this->tester()->execute(['file_id' => (string)$file->getId(), '--unlock' => true]));
-		self::assertSame(0, $this->lockRowCount($file->getId()));
+		$tester = $this->tester();
+		self::assertSame(1, $tester->execute(['file_id' => (string)$file->getId(), 'user_id' => self::USER2]));
+		self::assertStringContainsString('already locked by ' . self::USER1, $tester->getDisplay());
+		self::assertSame(1, $this->lockRowCount($file->getId()), 'the existing lock is untouched');
+	}
+
+	public function testLockingAFolderFailsCleanly(): void {
+		$folder = $this->loginAndGetUserFolder(self::USER1)->newFolder('cli-folder');
+
+		$tester = $this->tester();
+		self::assertSame(1, $tester->execute(['file_id' => (string)$folder->getId(), 'user_id' => self::USER1]));
+		self::assertStringContainsString('not a file', $tester->getDisplay());
+		self::assertSame(0, $this->lockRowCount($folder->getId()));
+	}
+
+	public function testForcedUnlockAfterOwnerLostAccess(): void {
+		$file = $this->sharedFile('cli-force.txt');
+		$id = $file->getId();
+		$shared = $this->loginAndGetUserFolder(self::USER2)->get('cli-force.txt');
+		$this->lockManager->lock(new LockContext($shared, ILock::TYPE_USER, self::USER2));
+
+		$this->revokeSharesSilently($file);
+		$this->logout();
+		$tester = $this->tester();
+
+		self::assertSame(0, $tester->execute(['file_id' => (string)$id, '--unlock' => true]));
+		self::assertStringContainsString('Unlocked file #' . $id, $tester->getDisplay());
+		self::assertSame(0, $this->lockRowCount($id));
+
+		self::assertSame(0, $tester->execute(['file_id' => (string)$id, '--unlock' => true]));
+		self::assertStringContainsString('already unlocked', $tester->getDisplay());
+	}
+
+	public function testForcedUnlockOfAppAndTokenLocks(): void {
+		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('cli-app.txt', 'AAA');
+		$id = $file->getId();
+		$tester = $this->tester();
+
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_APP, 'text'));
+		$this->logout();
+		self::assertSame(0, $tester->execute(['file_id' => (string)$id, '--unlock' => true]));
+		self::assertSame(0, $this->lockRowCount($id));
+
+		$this->loginAndGetUserFolder(self::USER1);
+		$this->lockService()->acquire(new LockContext($file, ILock::TYPE_TOKEN, self::USER1), null, 'cli-token');
+		$this->logout();
+		self::assertSame(0, $tester->execute(['file_id' => (string)$id, '--unlock' => true]));
+		self::assertSame(0, $this->lockRowCount($id));
 	}
 }

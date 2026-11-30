@@ -14,7 +14,6 @@ use OCA\FilesLock\DAV\LockBackend;
 use OCA\FilesLock\DAV\LockPlugin;
 use OCA\FilesLock\Exceptions\LockNotFoundException;
 use OCA\FilesLock\Model\FileLock;
-use OCA\FilesLock\Service\FileService;
 use OCA\FilesLock\Service\LockService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -22,6 +21,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Lock\LockContext;
+use OCP\Files\Node;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -46,7 +46,7 @@ class LockFeatureTest extends TestCase {
 	 *
 	 * @var list<string>
 	 */
-	private const TEST_FILES = [
+	private const array TEST_FILES = [
 		'test-file',
 		'test-file2',
 		'test-file3',
@@ -56,11 +56,16 @@ class LockFeatureTest extends TestCase {
 		'test-file-dav-infinite',
 		'test-file-dav-expiring',
 		'test-file-dav-refresh',
+		'test-file-extend',
+		'test-file-extend-infinite',
+		'test-file-remove-lock',
+		'test-file-token',
 		'test-file_public',
 		'test-file-client',
 		'etag_test',
-		'test-expired-lock-is-deprecated',
-		'test-expired-lock-is-deprecated-2',
+		'test-expired-lock',
+		'test-expired-lock-remove-1',
+		'test-expired-lock-remove-2',
 	];
 
 	protected LockManager $lockManager;
@@ -203,7 +208,7 @@ class LockFeatureTest extends TestCase {
 	public static function expiryTriggers(): array {
 		return [
 			'the cleanup job' => [static function (LockService $service, int $fileId): void {
-				$service->removeLocks($service->getDeprecatedLocks());
+				$service->removeLocksIfExpired($service->getExpiredLocks());
 			}],
 			'a single read' => [static function (LockService $service, int $fileId): void {
 				try {
@@ -263,7 +268,7 @@ class LockFeatureTest extends TestCase {
 		$this->toTheFuture(30 * 60 + 1);
 		$service = \OCP\Server::get(LockService::class);
 		$service->clearCache();
-		$service->removeLocks($service->getDeprecatedLocks());
+		$service->removeLocksIfExpired($service->getExpiredLocks());
 
 		$file = $this->loginAndGetUserFolder(self::TEST_USER1)->get('etag_test');
 		self::assertNotEquals($lockedEtag, $file->getEtag(), 'an app owned lock has no account to resolve through');
@@ -324,7 +329,7 @@ class LockFeatureTest extends TestCase {
 		// Travel past the 30m timeout window.
 		$this->toTheFuture(30 * 60 + 1);
 		$mapToIds = fn (ILock $deprecatedLock): int => $deprecatedLock->getId();
-		$deprecated = array_map($mapToIds, $service->getDeprecatedLocks());
+		$deprecated = array_map($mapToIds, $service->getExpiredLocks());
 
 		self::assertContains(
 			$lock->getId(),
@@ -360,7 +365,7 @@ class LockFeatureTest extends TestCase {
 	}
 
 	// Use expired locks to model the cron cleanup workflow:
-	// getDeprecatedLocks() selects stale locks and removeLocks() deletes them.
+	// getExpiredLocks() selects stale locks and removeLocks() deletes them.
 	public function testRemoveDeprecatedLocks(): void {
 		$service = \OCP\Server::get(LockService::class);
 		\OCP\Server::get(IConfig::class)->setAppValue(Application::APP_ID, ConfigLexicon::LOCK_TIMEOUT, 30);
@@ -370,13 +375,13 @@ class LockFeatureTest extends TestCase {
 		$lock2 = $this->lockManager->lock(new LockContext($file2, ILock::TYPE_USER, self::TEST_USER1));
 		$this->toTheFuture(30 * 60 + 1);
 		$mapToIds = fn (ILock $lock): int => $lock->getId();
-		$deprecated = array_map($mapToIds, $service->getDeprecatedLocks());
+		$deprecated = array_map($mapToIds, $service->getExpiredLocks());
 
 		self::assertContains($lock1->getId(), $deprecated);
 		self::assertContains($lock2->getId(), $deprecated);
 
 		$service->removeLocks([$lock1, $lock2]);
-		$deprecated = array_map($mapToIds, $service->getDeprecatedLocks());
+		$deprecated = array_map($mapToIds, $service->getExpiredLocks());
 
 		self::assertNotContains($lock1->getId(), $deprecated);
 		self::assertNotContains($lock2->getId(), $deprecated);
@@ -439,11 +444,11 @@ class LockFeatureTest extends TestCase {
 	 * save fails although the client refreshed on schedule.
 	 */
 	public function testWebdavLockRefreshExtendsExpiry(): void {
-		$this->loginAndGetUserFolder(self::TEST_USER1)->newFile('test-file-dav-refresh', 'AAA');
+		$userFolder = $this->loginAndGetUserFolder(self::TEST_USER1);
+		$userFolder->newFile('test-file-dav-refresh', 'AAA');
 		$backend = new LockBackend(
-			\OCP\Server::get(FileService::class),
 			\OCP\Server::get(LockService::class),
-			false,
+			fn (string $uri): Node => $userFolder->get($uri),
 			\OCP\Server::get(IUserSession::class),
 		);
 		$lockInfo = new LockInfo();
@@ -468,9 +473,9 @@ class LockFeatureTest extends TestCase {
 	 * LockService::lock() actually stores for the two "never expires" configs.
 	 */
 	public function testInfiniteLockReportsStandardWebdavTimeoutAsInfinite(): void {
-		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(-60))->toLockInfo()->timeout);
-		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(0))->toLockInfo()->timeout);
-		self::assertSame(30 * 60, (new FileLock(30 * 60))->toLockInfo()->timeout);
+		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock())->setTimeout(-60)->toLockInfo()->timeout);
+		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock())->setTimeout(0)->toLockInfo()->timeout);
+		self::assertSame(30 * 60, (new FileLock())->setTimeout(30 * 60)->toLockInfo()->timeout);
 	}
 
 	public function testLockApp(): void {
@@ -638,16 +643,17 @@ class LockFeatureTest extends TestCase {
 		$this->assertCount(1, $locks);
 
 		// Other users cannot unlock
+		$sharedFile = $this->loginAndGetUserFolder(self::TEST_USER2)->get('test-file-client');
 		try {
-			$this->lockManager->unlock(new LockContext($file, ILock::TYPE_TOKEN, self::TEST_USER2));
+			$this->lockManager->unlock(new LockContext($sharedFile, ILock::TYPE_TOKEN, self::TEST_USER2));
 			$locks = [];
 		} catch (\OCP\PreConditionNotMetException) {
 			$locks = $this->lockManager->getLocks($file->getId());
 		}
 		$this->assertCount(1, $locks);
 
-		// The owner can stil force unlock it as done through the OCS controller
-		\OCP\Server::get(\OCA\FilesLock\Service\LockService::class)->enableUserOverride();
+		// The owner can still unlock it, the override is part of the policy on every path
+		$file = $this->loginAndGetUserFolder(self::TEST_USER1)->get('test-file-client');
 		$this->lockManager->unlock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
 
 		$locks = $this->lockManager->getLocks($file->getId());
@@ -726,8 +732,13 @@ class LockFeatureTest extends TestCase {
 	}
 
 	private function deleteTestFiles(\OCP\Files\Folder $folder): void {
+		$lockService = \OCP\Server::get(LockService::class);
+		$lockService->removeLocks(\OCP\Server::get(\OCA\FilesLock\Db\LocksRequest::class)->getAll());
 		foreach (self::TEST_FILES as $filename) {
-			$folder->delete($filename);
+			try {
+				$folder->get($filename)->delete();
+			} catch (\OCP\Files\NotFoundException) {
+			}
 		}
 	}
 
