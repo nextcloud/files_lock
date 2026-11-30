@@ -692,6 +692,35 @@ class LockFeatureTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A plain WebDAV mount (e.g. external storage) has no federated remote,
+	 * so the lock is shown without a host suffix.
+	 */
+	public function testRemoteLockOnPlainDavStorage(): void {
+		$this->loginAsUser(self::TEST_USER1);
+
+		$storage = $this->createMock(\OC\Files\Storage\DAV::class);
+		$storage->method('instanceOfStorage')->willReturnCallback(
+			static fn (string $class): bool => $class === \OC\Files\Storage\DAV::class
+		);
+		$storage->method('getPropfindPropertyValue')->willReturnCallback(
+			static fn (string $path, string $property): mixed => match ($property) {
+				Application::DAV_PROPERTY_LOCK => '1',
+				Application::DAV_PROPERTY_LOCK_OWNER_DISPLAYNAME => 'Alice Remote',
+				default => null,
+			}
+		);
+
+		$node = $this->createMock(\OCP\Files\Node::class);
+		$node->method('getStorage')->willReturn($storage);
+		$node->method('getInternalPath')->willReturn('files/remote-locked.txt');
+
+		$lock = \OCP\Server::get(LockService::class)->getRemoteLockFromDav(424242, $node);
+
+		$this->assertNotNull($lock);
+		$this->assertSame('Alice Remote', $lock->getDisplayName());
+	}
+
 	private function davLockTimeout(File $file): ?int {
 		$view = new View('/' . self::TEST_USER1 . '/files');
 		$propFind = new PropFind($file->getName(), [Application::DAV_PROPERTY_LOCK_TIMEOUT]);
