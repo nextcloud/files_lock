@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\FilesLock\DAV;
 
 use Exception;
+use OCA\FilesLock\Exceptions\UnauthorizedUnlockException;
 use OCA\FilesLock\Service\FileService;
 use OCA\FilesLock\Service\LockService;
 use OCP\Files\Lock\ILock;
@@ -18,6 +19,7 @@ use OCP\Files\Lock\OwnerLockedException;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\IUserSession;
+use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\Locks\Backend\BackendInterface;
 use Sabre\DAV\Locks\LockInfo;
 
@@ -105,11 +107,15 @@ class LockBackend implements BackendInterface {
 		} catch (NotFoundException $e) {
 			return true;
 		}
-		$this->lockService->unlock(new LockContext(
-			$file,
-			ILock::TYPE_TOKEN,
-			$lockInfo->token
-		));
+		try {
+			$this->lockService->unlock(new LockContext(
+				$file,
+				ILock::TYPE_TOKEN,
+				$lockInfo->token
+			));
+		} catch (UnauthorizedUnlockException $e) {
+			throw new Forbidden($e->getMessage(), 0, $e);
+		}
 		return true;
 	}
 
