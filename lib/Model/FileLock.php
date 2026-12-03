@@ -34,7 +34,7 @@ class FileLock implements ILock, JsonSerializable {
 
 	private int $fileId = 0;
 
-	private int $creation = 0;
+	private int $creation;
 
 	private int $lockType = ILock::TYPE_USER;
 

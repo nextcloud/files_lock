@@ -46,7 +46,7 @@ class LockFeatureTest extends TestCase {
 	 *
 	 * @var list<string>
 	 */
-	private const TEST_FILES = [
+	private const array TEST_FILES = [
 		'test-file',
 		'test-file2',
 		'test-file3',
@@ -748,9 +748,7 @@ class LockFeatureTest extends TestCase {
 	}
 
 	private function toTheFuture(int $seconds): void {
-		if ($this->time === null) {
-			$this->time = time();
-		}
+		$this->time ??= time();
 		$this->time += $seconds;
 	}
 
