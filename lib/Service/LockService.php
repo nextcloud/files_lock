@@ -32,6 +32,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Server;
 use Psr\Log\LoggerInterface;
 
 class LockService {
@@ -171,6 +172,8 @@ class LockService {
 					$known->getETA() !== FileLock::ETA_INFINITE ? $known->getTimeout() - $known->getETA() + $this->configService->getTimeoutSeconds() : 0
 				);
 				$this->logger->notice('extending existing lock', ['fileLock' => $known]);
+				$now = Server::get(ITimeFactory::class)->getTime();
+				$known->setCreation($now);
 				$this->locksRequest->update($known);
 				$this->lockCache[$lockScope->getNode()->getId()] = $known;
 				$this->injectMetadata($known);
@@ -320,7 +323,7 @@ class LockService {
 		}
 
 		try {
-			$locks = $this->locksRequest->getLocksOlderThan($timeout, $limit);
+			$locks = $this->locksRequest->getExpiredLocks($limit);
 		} catch (Exception $e) {
 			$this->logger->warning('Failed to get locks older then timeout', ['exception' => $e]);
 			return [];
@@ -450,7 +453,8 @@ class LockService {
 				return null;
 			}
 
-			$fileLock = new FileLock();
+			$defaultTimeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
+			$fileLock = new FileLock($defaultTimeout);
 			$fileLock->import([
 				'fileId' => $nodeId,
 				'owner' => (string)($storage->getPropfindPropertyValue($path, Application::DAV_PROPERTY_LOCK_OWNER_DISPLAYNAME) ?? ''),

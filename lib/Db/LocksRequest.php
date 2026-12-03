@@ -117,7 +117,6 @@ class LocksRequest extends LocksRequestBuilder {
 	}
 
 	/**
-	 * @param int $timeout in minutes
 	 * @param int $limit how many locks to retrieve (0 for all, default)
 	 *
 	 * @return FileLock[]

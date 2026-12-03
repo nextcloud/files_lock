@@ -66,8 +66,8 @@ class FileLock implements ILock, IQueryRow, JsonSerializable {
 		$this->creation = \OC::$server->get(ITimeFactory::class)->getTime();
 	}
 
-	public static function fromLockScope(LockContext $lockScope, int $timeout): FileLock {
-		$lock = new FileLock($timeout);
+	public static function fromLockScope(LockContext $lockScope, int $defaultTimeout): FileLock {
+		$lock = new FileLock($defaultTimeout);
 		$lock->setUserId($lockScope->getOwner());
 		$lock->setLockType($lockScope->getType());
 		$lock->setFileId($lockScope->getNode()->getId());
@@ -168,7 +168,9 @@ class FileLock implements ILock, IQueryRow, JsonSerializable {
 	 * @return int
 	 */
 	public function getTimeout(): int {
-		return $this->timeout;
+		return ($this->timeout === 0)
+			? $this->defaultTimeout * 60
+			: $this->timeout;
 	}
 
 	/**
