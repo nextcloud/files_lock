@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\FilesLock\Model;
 
 use JsonSerializable;
+use OCA\FilesLock\ConfigLexicon;
+use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
@@ -45,7 +47,7 @@ class FileLock implements ILock, JsonSerializable {
 	 * FileLock constructor.
 	 */
 	public function __construct(
-		private int $timeout = 1800,
+		private int $timeout = 0,
 	) {
 		$this->creation = Server::get(ITimeFactory::class)->getTime();
 	}
@@ -113,7 +115,9 @@ class FileLock implements ILock, JsonSerializable {
 
 	#[\Override]
 	public function getTimeout(): int {
-		return $this->timeout;
+		return ($this->timeout === 0)
+			? Server::get(IAppConfig::class)->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT) * 60
+			: $this->timeout;
 	}
 
 	public function setTimeout(int $timeout): self {

@@ -137,8 +137,6 @@ class LockService {
 
 	public function lock(LockContext $lockScope): FileLock {
 		$this->canLock($lockScope);
-		$timeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT) * 60;
-
 		try {
 			$known = $this->getLockFromFileId($lockScope->getNode()->getId());
 
@@ -146,8 +144,9 @@ class LockService {
 			if (
 				$known->getType() === $lockScope->getType() && ($known->getOwner() === $lockScope->getOwner() || $known->getToken() === $lockScope->getOwner())
 			) {
-				$known->setTimeout($known->getETA() !== FileLock::ETA_INFINITE ? $known->getTimeout() - $known->getETA() + $timeout : 0);
 				$this->logger->notice('extending existing lock', ['fileLock' => $known]);
+				$now = Server::get(ITimeFactory::class)->getTime();
+				$known->setCreation($now);
 				$this->locksRequest->update($known);
 				$this->lockCache[$lockScope->getNode()->getId()] = $known;
 				$this->injectMetadata($known);
@@ -157,7 +156,7 @@ class LockService {
 			$this->injectMetadata($known);
 			throw new OwnerLockedException($known);
 		} catch (LockNotFoundException) {
-			$lock = FileLock::fromLockScope($lockScope, $timeout);
+			$lock = FileLock::fromLockScope($lockScope, 0);
 			$this->generateToken($lock);
 			$this->logger->notice('locking file', ['fileLock' => $lock]);
 			$this->injectMetadata($lock);
