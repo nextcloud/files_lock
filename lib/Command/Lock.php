@@ -93,11 +93,11 @@ class Lock {
 			return ExitCode::Invalid;
 		}
 
-		if ($status === true) {
+		if ($status) {
 			return $this->getStatus($output, $fileId);
 		}
 
-		if ($unlock === true) {
+		if ($unlock) {
 			return $this->unlockFile($output, $userId, $fileId);
 		}
 

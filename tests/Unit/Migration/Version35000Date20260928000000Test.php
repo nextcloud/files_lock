@@ -33,7 +33,7 @@ class Version35000Date20260928000000Test extends TestCase {
 		$schema->method('createTable')->with('files_lock')->willReturn($table);
 		$schema->method('getTable')->with('files_lock')->willReturn($table);
 		$output = $this->createMock(IOutput::class);
-		$schemaClosure = static fn () => $schema;
+		$schemaClosure = static fn (): \PHPUnit\Framework\MockObject\MockObject => $schema;
 
 		(new Version0001Date20191105000001($this->createMock(IDBConnection::class)))->changeSchema($output, $schemaClosure, []);
 		(new Version1000Date20220201111525())->changeSchema($output, $schemaClosure, []);

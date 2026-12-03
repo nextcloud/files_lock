@@ -127,9 +127,7 @@ abstract class LockTestCase extends TestCase {
 	}
 
 	protected function toTheFuture(int $seconds): void {
-		if ($this->time === null) {
-			$this->time = time();
-		}
+		$this->time ??= time();
 		$this->time += $seconds;
 		$this->timeFactory->time = $this->time;
 		$this->lockService()->clearCache();
