@@ -215,8 +215,7 @@
                 "issues": "https://github.com/nextcloud-deps/ocp/issues",
                 "source": "https://github.com/nextcloud-deps/ocp/tree/stable34"
             },
-            "time": "2026-11-24T10:38:14+00:00",
-            "published-time": "2026-11-24T10:38:21+00:00"
+            "time": "2026-11-24T10:38:14+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -888,16 +887,16 @@
         },
         {
             "name": "psalm/phar",
-            "version": "6.20.12",
+            "version": "6.20.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/phar.git",
-                "reference": "3a3a7b4c599fddd57b53670e16d0ae5494f2d082"
+                "reference": "00282e299e8c77c4fb8bb73feb2e749ce2bb1473"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/phar/zipball/3a3a7b4c599fddd57b53670e16d0ae5494f2d082",
-                "reference": "3a3a7b4c599fddd57b53670e16d0ae5494f2d082",
+                "url": "https://api.github.com/repos/psalm/phar/zipball/00282e299e8c77c4fb8bb73feb2e749ce2bb1473",
+                "reference": "00282e299e8c77c4fb8bb73feb2e749ce2bb1473",
                 "shasum": ""
             },
             "require": {
@@ -917,9 +916,9 @@
             "description": "Composer-based Psalm Phar",
             "support": {
                 "issues": "https://github.com/psalm/phar/issues",
-                "source": "https://github.com/psalm/phar/tree/6.20.12"
+                "source": "https://github.com/psalm/phar/tree/6.20.13"
             },
-            "time": "2026-11-16T10:29:37+00:00"
+            "time": "2026-11-18T12:35:40+00:00"
         },
         {
             "name": "psr/clock",
@@ -2793,8 +2792,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-09-23T22:02:09+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
@@ -2874,8 +2872,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:43+00:00"
+            "time": "2026-09-25T15:50:05+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
@@ -2955,8 +2952,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:01:09+00:00",
-            "published-time": "2026-09-30T10:23:33+00:00"
+            "time": "2026-09-23T22:01:09+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -3036,8 +3032,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-30T15:20:09+00:00",
-            "published-time": "2026-11-15T14:20:22+00:00"
+            "time": "2026-10-30T15:20:09+00:00"
         },
         {
             "name": "theseer/tokenizer",
@@ -3102,5 +3097,5 @@
     "platform-overrides": {
         "php": "8.2.31"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
