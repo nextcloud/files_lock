@@ -1,6 +1,9 @@
 OC.L10N.register(
     "files_lock",
     {
+    "File is currently locked by %s" : "El fitxer està blocat per %s",
+    "File is not locked" : "El fitxer no està blocat",
+    "File can only be locked with update permissions." : "El fitxer només es pot blocar amb permisos d'actualització.",
     "File can only be unlocked by providing a valid owner lock token" : "Només es pot desblocar el fitxer si es proporciona un testimoni de blocatge del propietari vàlid",
     "File can only be unlocked by the owner of the lock" : "Només l'usuari propietari del blocatge pot desblocar el fitxer",
     "Desktop client" : "Client d'escriptori",
@@ -9,7 +12,15 @@ OC.L10N.register(
     "Temporary files lock" : "Blocatge temporal dels fitxers",
     "Temporary lock your files" : "Bloqueu temporalment els fitxers",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Permeteu als usuaris blocar temporalment els fitxers per a evitar conflictes en treballar en fitxers compartits.",
+    "Manually locked by {user}" : "Blocat manualment per {user}",
+    "Locked by editing online in {app}" : "Blocat per l'edició en línia a {app}",
+    "Automatically locked by {user}" : "Blocat automàticament per {user}",
     "Unlock file" : "Desbloca el fitxer",
-    "Lock file" : "Bloca el fitxer"
+    "Lock file" : "Bloca el fitxer",
+    "files_lock" : "files_lock",
+    "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Un client ha blocat automàticament aquest fitxer. Si traieu el blocatge, es pot produir un conflicte en desar el fitxer.",
+    "Keep lock" : "Mantén el blocatge",
+    "Force unlock" : "Força el desblocatge",
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Permeteu als usuaris blocar temporalment els fitxers per a evitar conflictes en treballar en fitxers compartits.\n\nℹ️ A partir del Nextcloud 34, aquesta aplicació s'inclou amb el Nextcloud Hub i, per tant, ja no es publica a la botiga d'aplicacions."
 },
 "nplurals=2; plural=(n != 1);");
