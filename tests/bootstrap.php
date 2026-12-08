@@ -19,4 +19,5 @@ require_once __DIR__ . '/../../../tests/autoload.php';
 
 \OC::$composerAutoloader->addPsr4('OCA\\FilesLock\\Tests\\', __DIR__ . '/', true);
 
+Server::get(IAppManager::class)->loadApp('files_sharing');
 Server::get(IAppManager::class)->loadApp('files_lock');
