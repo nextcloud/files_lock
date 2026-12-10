@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
 
@@ -51,7 +52,7 @@ class LockService {
 		private readonly FileService $fileService,
 		private readonly IAppConfig $appConfig,
 		private readonly IAppManager $appManager,
-		IEventDispatcher $eventDispatcher,
+		private readonly IEventDispatcher $eventDispatcher,
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
@@ -195,6 +196,23 @@ class LockService {
 
 		$this->locksRequest->delete($known);
 		$this->lockCache[$lock->getNode()->getId()] = false;
+		if ($force || ($lock->getOwner() !== $known->getOwner() && $lock->getOwner() !== $known->getToken())) {
+			$this->eventDispatcher->dispatchTyped(new CriticalActionPerformedEvent(
+				'Lock on "%s" (file id %s) held by %s (%s lock) was removed by someone other than its owner',
+				[
+					'path' => $lock->getNode()->getPath(),
+					'fileId' => $known->getFileId(),
+					'lockOwner' => $known->getOwner(),
+					'lockType' => match ($known->getType()) {
+						ILock::TYPE_APP => 'app',
+						ILock::TYPE_TOKEN => 'token',
+						default => 'user',
+					},
+				],
+				false,
+				'files_lock.lock.force_removed',
+			));
+		}
 		$this->propagateEtag($lock->getNode());
 		$this->injectMetadata($known);
 		return $known;
