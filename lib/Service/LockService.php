@@ -13,6 +13,7 @@ use Exception;
 use OC\Files\Storage\DAV;
 use OC\Files\Storage\Wrapper\Wrapper;
 use OCA\FilesLock\AppInfo\Application;
+use OCA\FilesLock\AuditLog\Operation;
 use OCA\FilesLock\ConfigLexicon;
 use OCA\FilesLock\Db\LocksRequest;
 use OCA\FilesLock\Exceptions\LockNotFoundException;
@@ -49,7 +50,7 @@ class LockService {
 		private readonly FileService $fileService,
 		private readonly IAppConfig $appConfig,
 		private readonly IAppManager $appManager,
-		IEventDispatcher $eventDispatcher,
+		private readonly IEventDispatcher $eventDispatcher,
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
@@ -193,6 +194,16 @@ class LockService {
 
 		$this->locksRequest->delete($known);
 		$this->lockCache[$lock->getNode()->getId()] = false;
+		if ($force || ($lock->getOwner() !== $known->getOwner() && $lock->getOwner() !== $known->getToken())) {
+			$this->eventDispatcher->dispatchTyped(Operation::LockForceRemoved->event(
+				'Lock on file %s held by %s (type %s) was removed by someone other than its owner',
+				[
+					'fileId' => $known->getFileId(),
+					'lockOwner' => $known->getOwner(),
+					'lockType' => $known->getType(),
+				],
+			));
+		}
 		$this->propagateEtag($lock->getNode());
 		$this->injectMetadata($known);
 		return $known;
