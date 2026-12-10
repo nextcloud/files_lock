@@ -82,7 +82,7 @@ class LockBackend implements BackendInterface {
 			$now = Server::get(ITimeFactory::class)->getTime();
 
 			$lock->setUserId($user->getUID());
-			$lock->setTimeout($timeout);
+			$lock->setTTL($timeout);
 			$lock->setCreation($now);
 			$lock->setToken($lockInfo->token);
 			$lock->setDisplayName($lockInfo->owner);
