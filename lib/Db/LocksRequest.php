@@ -46,7 +46,7 @@ class LocksRequest {
 			->setValue('token', $qb->createNamedParameter($lock->getToken()))
 			->setValue('creation', $qb->createNamedParameter($lock->getCreatedAt()))
 			->setValue('type', $qb->createNamedParameter($lock->getType()))
-			->setValue('ttl', $qb->createNamedParameter($lock->getTimeout()))
+			->setValue('ttl', $qb->createNamedParameter($lock->getTTL()))
 			->setValue('owner', $qb->createNamedParameter($lock->getDisplayName() ?? ''));
 
 		try {
@@ -64,7 +64,7 @@ class LocksRequest {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->update(self::TABLE_LOCKS);
 		$qb->set('token', $qb->createNamedParameter($lock->getToken()))
-			->set('ttl', $qb->createNamedParameter($lock->getTimeout()))
+			->set('ttl', $qb->createNamedParameter($lock->getTTL()))
 			->set('user_id', $qb->createNamedParameter($lock->getOwner()))
 			->set('owner', $qb->createNamedParameter($lock->getDisplayName() ?? ''))
 			->set('scope', $qb->createNamedParameter($lock->getScope()))
@@ -168,7 +168,7 @@ class LocksRequest {
 					$qb->expr()->lt('creation', $qb->createNamedParameter($expiredTime, IQueryBuilder::PARAM_INT))
 				),
 				$qb->expr()->andX(
-					$qb->expr()->neq('ttl', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)),
+					$qb->expr()->gt('ttl', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)),
 					$qb->expr()->lt($qb->func()->add('creation', 'ttl'), $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT))
 				)
 			));

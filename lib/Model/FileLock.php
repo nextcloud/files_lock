@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\FilesLock\Model;
 
 use JsonSerializable;
-use OCA\FilesLock\ConfigLexicon;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
@@ -37,7 +36,8 @@ class FileLock implements ILock, JsonSerializable {
 
 	private int $creation;
 
-	private int $timeout = 0; // falls back to $defaultTimeout
+	// lock specific ttl - falls back to $defaultTimeout when 0
+	private int $ttl = 0;
 
 	private int $lockType = ILock::TYPE_USER;
 
@@ -48,7 +48,7 @@ class FileLock implements ILock, JsonSerializable {
 	 * FileLock constructor.
 	 */
 	public function __construct(
-		private int $defaultTimeout,
+		private readonly int $defaultTimeout,
 	) {
 		$this->creation = Server::get(ITimeFactory::class)->getTime();
 	}
@@ -116,13 +116,17 @@ class FileLock implements ILock, JsonSerializable {
 
 	#[\Override]
 	public function getTimeout(): int {
-		return ($this->timeout === 0)
+		return ($this->ttl === 0)
 			? $this->defaultTimeout * 60
-			: $this->timeout;
+			: $this->ttl;
 	}
 
-	public function setTimeout(int $timeout): self {
-		$this->timeout = $timeout;
+	public function getTTL(): int {
+		return $this->ttl;
+	}
+
+	public function setTTL(int $ttl): self {
+		$this->ttl = $ttl;
 
 		return $this;
 	}
@@ -202,7 +206,7 @@ class FileLock implements ILock, JsonSerializable {
 		$this->setToken($data['token'] ?? '');
 		$this->setCreation((int)$data['creation']);
 		$this->setLockType((int)$data['type']);
-		$this->setTimeout((int)$data['ttl']);
+		$this->setTTL((int)$data['ttl']);
 		$this->setDisplayName($data['owner'] ?? '');
 
 		return $this;
@@ -219,7 +223,7 @@ class FileLock implements ILock, JsonSerializable {
 		$this->setToken((string)($data['token'] ?? ''));
 		$this->setCreation((int)($data['creation'] ?? 0));
 		$this->setLockType((int)($data['type'] ?? ILock::TYPE_USER));
-		$this->setTimeout((int)($data['ttl'] ?? 0));
+		$this->setTTL((int)($data['ttl'] ?? 0));
 		$this->setDisplayName((string)($data['displayName'] ?? $data['owner'] ?? ''));
 	}
 
