@@ -17,10 +17,10 @@ OC.L10N.register(
     "Automatically locked by {user}" : "Автоматски заклучена од {user}",
     "Unlock file" : "Отклучи датотека",
     "Lock file" : "Заклучи датотека",
-    "files_lock" : "Заклучување на датотеки",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Оваа датотека е автоматски заклучена од клиент. Отстранувањето на заклучувањето може да предизвика конфликт при зачувување.",
     "Keep lock" : "Задржи заклучување",
     "Force unlock" : "Принудно отклучи",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Овозможете им на вашите корисници привремено да ги заклучуваат своите датотеки за да избегнат конфликти при работа на споделени датотеки.\n\nℹ️ Почнувајќи од Nextcloud 34, оваа апликација е вклучена во составот на Nextcloud Hub, па затоа повеќе не се дистрибуира преку продавницата за апликации."
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Овозможете им на вашите корисници привремено да ги заклучуваат своите датотеки за да избегнат конфликти при работа на споделени датотеки.\n\nℹ️ Почнувајќи од Nextcloud 34, оваа апликација е вклучена во составот на Nextcloud Hub, па затоа повеќе не се дистрибуира преку продавницата за апликации.",
+    "files_lock" : "Заклучување на датотеки"
 },
 "nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;");

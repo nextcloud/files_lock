@@ -17,10 +17,10 @@ OC.L10N.register(
     "Automatically locked by {user}" : "به طور خودکار توسط {user} قفل شده",
     "Unlock file" : "باز کردن قفل فایل",
     "Lock file" : "قفل کردن فایل",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "این فایل به طور خودکار توسط یک کلاینت قفل شده است. برداشتن قفل ممکن است منجر به تداخل در ذخیره‌سازی فایل شود",
     "Keep lock" : "نگه داشتن قفل",
     "Force unlock" : "باز کردن اجباری قفل",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "به کاربران خود اجازه دهید فایل‌های خود را به طور موقت قفل کنند تا از تداخل هنگام کار روی فایل‌های اشتراکی جلوگیری شود"
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "به کاربران خود اجازه دهید فایل‌های خود را به طور موقت قفل کنند تا از تداخل هنگام کار روی فایل‌های اشتراکی جلوگیری شود",
+    "files_lock" : "files_lock"
 },
 "nplurals=2; plural=(n > 1);");

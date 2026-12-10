@@ -17,9 +17,9 @@ OC.L10N.register(
     "Automatically locked by {user}" : "由 {user} 自动锁定",
     "Unlock file" : "解锁文件",
     "Lock file" : "锁定文件",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "此文件已被客户端自动锁定。移除锁定可能会导致在保存文件时发生冲突。",
     "Keep lock" : "保持锁定",
-    "Force unlock" : "强制解锁"
+    "Force unlock" : "强制解锁",
+    "files_lock" : "files_lock"
 },
 "nplurals=1; plural=0;");
