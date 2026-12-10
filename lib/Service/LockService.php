@@ -20,6 +20,7 @@ use OCA\FilesLock\Exceptions\UnauthorizedUnlockException;
 use OCA\FilesLock\Model\FileLock;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Constants;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
@@ -34,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Server;
 use Psr\Log\LoggerInterface;
 
 class LockService {
@@ -156,7 +158,8 @@ class LockService {
 			$this->injectMetadata($known);
 			throw new OwnerLockedException($known);
 		} catch (LockNotFoundException) {
-			$lock = FileLock::fromLockScope($lockScope, 0);
+			$defaultTimeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
+			$lock = FileLock::fromLockScope($lockScope, $defaultTimeout);
 			$this->generateToken($lock);
 			$this->logger->notice('locking file', ['fileLock' => $lock]);
 			$this->injectMetadata($lock);
@@ -287,13 +290,8 @@ class LockService {
 	 * @return FileLock[]
 	 */
 	public function getDeprecatedLocks(int $limit = 0): array {
-		$timeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
-		if ($timeout === FileLock::ETA_INFINITE) {
-			return [];
-		}
-
 		try {
-			$locks = $this->locksRequest->getLocksOlderThan($timeout, $limit);
+			$locks = $this->locksRequest->getExpiredLocks($limit);
 		} catch (Exception $e) {
 			$this->logger->warning('Failed to get locks older then timeout', ['exception' => $e]);
 			return [];
@@ -444,7 +442,8 @@ class LockService {
 				return null;
 			}
 
-			$fileLock = new FileLock();
+			$defaultTimeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
+			$fileLock = new FileLock($defaultTimeout);
 			$fileLock->import([
 				'fileId' => $nodeId,
 				'displayName' => (string)($storage->getPropfindPropertyValue($path, Application::DAV_PROPERTY_LOCK_OWNER_DISPLAYNAME) ?? ''),

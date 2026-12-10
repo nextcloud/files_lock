@@ -35,7 +35,7 @@ class LocksRequest {
 		IAppConfig $appConfig,
 		private readonly IDBConnection $connection,
 	) {
-		$this->timeout = $appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT) * 60;
+		$this->timeout = $appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
 	}
 
 	public function save(FileLock $lock): void {
@@ -153,9 +153,12 @@ class LocksRequest {
 	 * @return list<FileLock>
 	 * @throws Exception
 	 */
-	public function getExpiredLogs(int $limit = 0): array {
+	public function getExpiredLocks(int $limit = 0): array {
 		$now = Server::get(ITimeFactory::class)->getTime();
-		$expiredTime = $now + $this->timeout * 60;
+		// locks older than this timestamp are expired
+		$expiredTime = $this->timeout === FileLock::ETA_INFINITE
+			? 0 // no expiry
+			: $now - $this->timeout * 60;
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('id', 'user_id', 'file_id', 'token', 'creation', 'type', 'ttl', 'owner')
 			->from(self::TABLE_LOCKS)
