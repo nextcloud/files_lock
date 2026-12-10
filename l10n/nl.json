@@ -15,10 +15,10 @@
     "Automatically locked by {user}" : "Automatisch vergrendeld door {user}",
     "Unlock file" : "Ontgrendel bestand",
     "Lock file" : "Vergrendel bestand",
-    "files_lock" : "bestands_vergrendeling",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Dit bestand is automatisch vergrendeld door een gebruiker. Als u de vergrendeling opheft, kan dit leiden tot een conflict bij het opslaan van het bestand.",
     "Keep lock" : "Vergrendeling behouden",
     "Force unlock" : "Geforceerd ontgrendelen",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Geef uw gebruikers de mogelijkheid om hun bestanden tijdelijk te vergrendelen om conflicten te voorkomen bij het werken aan gedeelde bestanden.\n\nℹ️ Vanaf Nextcloud 34 wordt deze app meegeleverd met Nextcloud Hub en wordt daarom niet meer via de appstore uitgebracht."
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Geef uw gebruikers de mogelijkheid om hun bestanden tijdelijk te vergrendelen om conflicten te voorkomen bij het werken aan gedeelde bestanden.\n\nℹ️ Vanaf Nextcloud 34 wordt deze app meegeleverd met Nextcloud Hub en wordt daarom niet meer via de appstore uitgebracht.",
+    "files_lock" : "bestands_vergrendeling"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

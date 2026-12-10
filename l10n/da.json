@@ -15,10 +15,10 @@
     "Automatically locked by {user}" : "Låst automatisk af {user}",
     "Unlock file" : "Lås filen op",
     "Lock file" : "Lås filen",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Denne fil er låst automatisk af en klient. Hvis du fjerner låsen, kan det give en konflikt, når filen gemmes.",
     "Keep lock" : "Behold lås",
     "Force unlock" : "Gennemtving oplåsning",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Giv dine brugere mulighed for midlertidigt at låse deres filer for at undgå konflikter, når de arbejder på delte filer.\n\nℹ️ Fra og med Nextcloud 34 følger appen med Nextcloud Hub og udgives derfor ikke længere via App Store."
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Giv dine brugere mulighed for midlertidigt at låse deres filer for at undgå konflikter, når de arbejder på delte filer.\n\nℹ️ Fra og med Nextcloud 34 følger appen med Nextcloud Hub og udgives derfor ikke længere via App Store.",
+    "files_lock" : "files_lock"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
