@@ -1599,12 +1599,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/nextcloud-deps/ocp.git",
-                "reference": "b12a7fce58c715f7328516aa4864ebbc41c5f417"
+                "reference": "0fccfa38a1f7b52fd88309adbbd44e276a14d984"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nextcloud-deps/ocp/zipball/b12a7fce58c715f7328516aa4864ebbc41c5f417",
-                "reference": "b12a7fce58c715f7328516aa4864ebbc41c5f417",
+                "url": "https://api.github.com/repos/nextcloud-deps/ocp/zipball/0fccfa38a1f7b52fd88309adbbd44e276a14d984",
+                "reference": "0fccfa38a1f7b52fd88309adbbd44e276a14d984",
                 "shasum": ""
             },
             "require": {
@@ -1616,13 +1616,14 @@
                 "psr/log": "^3.0.2",
                 "symfony/polyfill-intl-normalizer": "^1.38",
                 "symfony/polyfill-php84": "^1.38",
-                "symfony/polyfill-php85": "^1.41"
+                "symfony/polyfill-php85": "^1.41",
+                "symfony/polyfill-php86": "^1.41"
             },
             "default-branch": true,
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "35.0.0-dev"
+                    "dev-master": "36.0.0-dev"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -1644,7 +1645,7 @@
                 "issues": "https://github.com/nextcloud-deps/ocp/issues",
                 "source": "https://github.com/nextcloud-deps/ocp/tree/master"
             },
-            "time": "2026-08-14T01:00:12+00:00"
+            "time": "2026-12-10T11:57:16+00:00"
         },
         {
             "name": "nikic/php-parser",
