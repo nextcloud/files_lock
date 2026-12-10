@@ -17,10 +17,10 @@ OC.L10N.register(
     "Automatically locked by {user}" : "Αυτόματα κλειδωμένο από {user}",
     "Unlock file" : "Ξεκλείδωμα αρχείου",
     "Lock file" : "Κλείδωμα αρχείου",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Αυτό το αρχείο έχει κλειδωθεί αυτόματα από έναν πελάτη. Η κατάργηση του κλειδώματος μπορεί να οδηγήσει σε διένεξη κατά την αποθήκευση του αρχείου.",
     "Keep lock" : "Διατήρηση κλειδώματος",
     "Force unlock" : "Εξαναγκασμένο ξεκλείδωμα",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Επιτρέπει στους χρήστες σας να κλειδώνουν προσωρινά τα αρχεία τους για την αποφυγή διενέξεων κατά την εργασία σε κοινόχρηστα αρχεία.\n\nℹ️ Από το Nextcloud 34 και έπειτα, αυτή η εφαρμογή περιλαμβάνεται στο Nextcloud Hub και συνεπώς δεν διατίθεται πλέον μέσω του appstore."
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Επιτρέπει στους χρήστες σας να κλειδώνουν προσωρινά τα αρχεία τους για την αποφυγή διενέξεων κατά την εργασία σε κοινόχρηστα αρχεία.\n\nℹ️ Από το Nextcloud 34 και έπειτα, αυτή η εφαρμογή περιλαμβάνεται στο Nextcloud Hub και συνεπώς δεν διατίθεται πλέον μέσω του appstore.",
+    "files_lock" : "files_lock"
 },
 "nplurals=2; plural=(n != 1);");

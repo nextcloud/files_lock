@@ -17,9 +17,9 @@ OC.L10N.register(
     "Automatically locked by {user}" : "Automatski zaključano od {user}",
     "Unlock file" : "Otključaj datoteku",
     "Lock file" : "Zaključaj datoteku",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Ovu je datoteku klijent automatski zaključao. Uklanjanje zaključavanja može dovesti do sukoba pri spremanju datoteke.",
     "Keep lock" : "Zadrži zaključavanje",
-    "Force unlock" : "Prisilno otključaj"
+    "Force unlock" : "Prisilno otključaj",
+    "files_lock" : "files_lock"
 },
 "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;");
