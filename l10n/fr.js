@@ -17,10 +17,10 @@ OC.L10N.register(
     "Automatically locked by {user}" : "Verrouillé automatiquement par {user}",
     "Unlock file" : "Déverrouiller le fichier",
     "Lock file" : "Verrouiller le fichier",
-    "files_lock" : "Verrouillage de fichier",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Ce fichier a été verrouillé automatiquement par un client. Supprimer le verrou peut conduire à un entrer en conflit lors de l'enregistrement du fichier.",
     "Keep lock" : "Garder le verrouillage",
     "Force unlock" : "Forcer le déverrouillage",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Permettez à vos utilisateurs de verrouiller temporairement leurs fichiers afin d'éviter les conflits lorsqu'ils travaillent sur des fichiers partagés.\n\nℹ️ Depuis la version 34 de Nextcloud, cette application est intégrée à Nextcloud Hub et n'est donc plus disponible sur le magasin d'applications."
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Permettez à vos utilisateurs de verrouiller temporairement leurs fichiers afin d'éviter les conflits lorsqu'ils travaillent sur des fichiers partagés.\n\nℹ️ Depuis la version 34 de Nextcloud, cette application est intégrée à Nextcloud Hub et n'est donc plus disponible sur le magasin d'applications.",
+    "files_lock" : "Verrouillage de fichier"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

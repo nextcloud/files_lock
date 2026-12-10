@@ -15,9 +15,9 @@
     "Automatically locked by {user}" : "{user} تەرىپىدىن ئاپتۇماتىك قۇلۇپلانغان",
     "Unlock file" : "ھۆججەتنى ئېچىش",
     "Lock file" : "ھۆججەتنى قۇلۇپلاش",
-    "files_lock" : "files_lock",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "بۇ ھۆججەت بىر خېرىدار تەرىپىدىن ئاپتوماتىك قۇلۇپلاندى. قۇلۇپنى ئېلىۋېتىش ھۆججەتنى ساقلاشتا توقۇنۇش كېلىپ چىقىشى مۇمكىن.",
     "Keep lock" : "قۇلۇپنى ساقلاپ قال",
-    "Force unlock" : "مەجبۇرىي قۇلۇپسىزلا"
+    "Force unlock" : "مەجبۇرىي قۇلۇپسىزلا",
+    "files_lock" : "files_lock"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
