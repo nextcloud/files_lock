@@ -168,9 +168,9 @@ class FileLock implements ILock, IQueryRow, JsonSerializable {
 	 * @return int
 	 */
 	public function getTimeout(): int {
-		return ($this->timeout === 0)
+		return ($this->ttl === 0)
 			? $this->defaultTimeout * 60
-			: $this->timeout;
+			: $this->ttl;
 	}
 
 	/**

@@ -48,7 +48,7 @@ class LocksRequest extends LocksRequestBuilder {
 	public function update(FileLock $lock): void {
 		$qb = $this->getLocksUpdateSql();
 		$qb->set('token', $qb->createNamedParameter($lock->getToken()))
-			->set('ttl', $qb->createNamedParameter($lock->getTimeout()))
+			->set('ttl', $qb->createNamedParameter($lock->getTTL()))
 			->set('user_id', $qb->createNamedParameter($lock->getOwner()))
 			->set('owner', $qb->createNamedParameter($lock->getDisplayName()))
 			->set('scope', $qb->createNamedParameter($lock->getScope()))
