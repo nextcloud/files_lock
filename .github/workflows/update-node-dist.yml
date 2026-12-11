@@ -82,4 +82,4 @@ jobs:
         run: |
           git add --force js/ css/
           git commit --signoff -m 'build(assets): recompile assets'
-          git push origin ${{ github.head_ref }}
+          git push origin HEAD:"$GITHUB_REF_NAME"
