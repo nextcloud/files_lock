@@ -490,6 +490,10 @@ class LockService {
 	}
 
 	private function propagateEtag(Node $node): void {
+		if ($node->getStorage()->instanceOfStorage(DAV::class)) {
+			$node->getStorage()->getUpdater()->propagate($node->getInternalPath(), $node->getMTime());
+			return;
+		}
 		$node->getStorage()->getCache()->update($node->getId(), [
 			'etag' => uniqid(),
 		]);
