@@ -35,7 +35,7 @@ class LocksRequest {
 		IAppConfig $appConfig,
 		private readonly IDBConnection $connection,
 	) {
-		$this->timeout = $appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT) * 60;
+		$this->timeout = $appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
 	}
 
 	public function save(FileLock $lock): void {
@@ -46,7 +46,7 @@ class LocksRequest {
 			->setValue('token', $qb->createNamedParameter($lock->getToken()))
 			->setValue('creation', $qb->createNamedParameter($lock->getCreatedAt()))
 			->setValue('type', $qb->createNamedParameter($lock->getType()))
-			->setValue('ttl', $qb->createNamedParameter($lock->getTimeout()))
+			->setValue('ttl', $qb->createNamedParameter($lock->getTTL()))
 			->setValue('owner', $qb->createNamedParameter($lock->getDisplayName() ?? ''));
 
 		try {
@@ -64,7 +64,7 @@ class LocksRequest {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->update(self::TABLE_LOCKS);
 		$qb->set('token', $qb->createNamedParameter($lock->getToken()))
-			->set('ttl', $qb->createNamedParameter($lock->getTimeout()))
+			->set('ttl', $qb->createNamedParameter($lock->getTTL()))
 			->set('user_id', $qb->createNamedParameter($lock->getOwner()))
 			->set('owner', $qb->createNamedParameter($lock->getDisplayName() ?? ''))
 			->set('scope', $qb->createNamedParameter($lock->getScope()))
@@ -148,19 +148,30 @@ class LocksRequest {
 	}
 
 	/**
-	 * @param int $timeout in minutes
 	 * @param int $limit how many locks to retrieve (0 for all, default)
 	 *
 	 * @return list<FileLock>
 	 * @throws Exception
 	 */
-	public function getLocksOlderThan(int $timeout, int $limit = 0): array {
+	public function getExpiredLocks(int $limit = 0): array {
 		$now = Server::get(ITimeFactory::class)->getTime();
-		$oldCreationTime = $now - $timeout * 60;
+		// locks older than this timestamp are expired
+		$expiredTime = $this->timeout === FileLock::ETA_INFINITE
+			? 0 // no expiry
+			: $now - $this->timeout * 60;
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('id', 'user_id', 'file_id', 'token', 'creation', 'type', 'ttl', 'owner')
 			->from(self::TABLE_LOCKS)
-			->andWhere($qb->expr()->lt('creation', $qb->createNamedParameter($oldCreationTime, IQueryBuilder::PARAM_INT)));
+			->where($qb->expr()->orX(
+				$qb->expr()->andX(
+					$qb->expr()->eq('ttl', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)),
+					$qb->expr()->lt('creation', $qb->createNamedParameter($expiredTime, IQueryBuilder::PARAM_INT))
+				),
+				$qb->expr()->andX(
+					$qb->expr()->gt('ttl', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)),
+					$qb->expr()->lt($qb->func()->add('creation', 'ttl'), $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+				)
+			));
 
 		if ($limit !== 0) {
 			$qb->setMaxResults($limit);

@@ -36,6 +36,9 @@ class FileLock implements ILock, JsonSerializable {
 
 	private int $creation;
 
+	// lock specific ttl - falls back to $defaultTimeout when 0
+	private int $ttl = 0;
+
 	private int $lockType = ILock::TYPE_USER;
 
 	private ?string $displayName = null;
@@ -45,13 +48,13 @@ class FileLock implements ILock, JsonSerializable {
 	 * FileLock constructor.
 	 */
 	public function __construct(
-		private int $timeout = 1800,
+		private readonly int $defaultTimeout,
 	) {
 		$this->creation = Server::get(ITimeFactory::class)->getTime();
 	}
 
-	public static function fromLockScope(LockContext $lockScope, int $timeout): FileLock {
-		$lock = new FileLock($timeout);
+	public static function fromLockScope(LockContext $lockScope, int $defaultTimeout): FileLock {
+		$lock = new FileLock($defaultTimeout);
 		$lock->setUserId($lockScope->getOwner());
 		$lock->setLockType($lockScope->getType());
 		$lock->setFileId($lockScope->getNode()->getId());
@@ -113,11 +116,17 @@ class FileLock implements ILock, JsonSerializable {
 
 	#[\Override]
 	public function getTimeout(): int {
-		return $this->timeout;
+		return ($this->ttl === 0)
+			? $this->defaultTimeout * 60
+			: $this->ttl;
 	}
 
-	public function setTimeout(int $timeout): self {
-		$this->timeout = $timeout;
+	public function getTTL(): int {
+		return $this->ttl;
+	}
+
+	public function setTTL(int $ttl): self {
+		$this->ttl = $ttl;
 
 		return $this;
 	}
@@ -197,7 +206,7 @@ class FileLock implements ILock, JsonSerializable {
 		$this->setToken($data['token'] ?? '');
 		$this->setCreation((int)$data['creation']);
 		$this->setLockType((int)$data['type']);
-		$this->setTimeout((int)$data['ttl']);
+		$this->setTTL((int)$data['ttl']);
 		$this->setDisplayName($data['owner'] ?? '');
 
 		return $this;
@@ -214,7 +223,7 @@ class FileLock implements ILock, JsonSerializable {
 		$this->setToken((string)($data['token'] ?? ''));
 		$this->setCreation((int)($data['creation'] ?? 0));
 		$this->setLockType((int)($data['type'] ?? ILock::TYPE_USER));
-		$this->setTimeout((int)($data['ttl'] ?? 0));
+		$this->setTTL((int)($data['ttl'] ?? 0));
 		$this->setDisplayName((string)($data['displayName'] ?? $data['owner'] ?? ''));
 	}
 

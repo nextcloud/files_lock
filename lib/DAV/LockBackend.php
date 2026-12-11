@@ -79,14 +79,11 @@ class LockBackend implements BackendInterface {
 			}
 
 			$timeout = $lockInfo->timeout ?? 0;
-			if ($timeout > 0) {
-				// The lifetime counts from creation, which an update leaves untouched,
-				// so a refresh has to add the time that has already elapsed.
-				$timeout += Server::get(ITimeFactory::class)->getTime() - $lock->getCreatedAt();
-			}
+			$now = Server::get(ITimeFactory::class)->getTime();
 
 			$lock->setUserId($user->getUID());
-			$lock->setTimeout($timeout);
+			$lock->setTTL($timeout);
+			$lock->setCreation($now);
 			$lock->setToken($lockInfo->token);
 			$lock->setDisplayName($lockInfo->owner);
 			$lock->setScope($lockInfo->scope);
