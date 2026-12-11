@@ -89,6 +89,33 @@ class LockServiceTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @dataProvider sessionUserProvider
+	 */
+	public function testUnlockWithoutFileOwner(?string $sessionUser): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($sessionUser === null ? null : $this->createConfiguredMock(IUser::class, ['getUID' => $sessionUser]));
+
+		$service = $this->createLockService(userSession: $userSession);
+
+		$node = $this->createMock(File::class);
+		$node->method('getOwner')->willReturn(null);
+		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
+
+		$current = new FileLock();
+		$current->import(['type' => ILock::TYPE_USER, 'userId' => 'alice']);
+
+		$this->expectException(UnauthorizedUnlockException::class);
+		$service->canUnlock(new LockContext($node, ILock::TYPE_USER, 'bob'), $current);
+	}
+
+	public static function sessionUserProvider(): array {
+		return [
+			'logged in' => ['bob'],
+			'no session' => [null],
+		];
+	}
+
 	private function createLockService(?IAppManager $appManager = null, ?IUserSession $userSession = null): LockService {
 		return new LockService(
 			$this->createMock(IL10N::class),
