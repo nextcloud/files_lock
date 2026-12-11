@@ -14,6 +14,7 @@
     "Automatically locked by {user}" : "مقفلة آليّاً بواسطة {user}",
     "Unlock file" : "فك قفل الملف",
     "Lock file" : "قفل الملف",
+    "Unlock file manually" : "إلغاء قفل الملف يدويًا",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "هذا الملف تمّ قفله تلقائيًا بواسطة أحد العملاء. قد تؤدي إزالة القفل إلى حدوث تعارض في حفظ الملف.",
     "Keep lock" : "الإبقاء على القَفل",
     "Force unlock" : "كَسْرُ القَفل"
