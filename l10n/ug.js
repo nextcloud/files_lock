@@ -19,7 +19,6 @@ OC.L10N.register(
     "Lock file" : "ھۆججەتنى قۇلۇپلاش",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "بۇ ھۆججەت بىر خېرىدار تەرىپىدىن ئاپتوماتىك قۇلۇپلاندى. قۇلۇپنى ئېلىۋېتىش ھۆججەتنى ساقلاشتا توقۇنۇش كېلىپ چىقىشى مۇمكىن.",
     "Keep lock" : "قۇلۇپنى ساقلاپ قال",
-    "Force unlock" : "مەجبۇرىي قۇلۇپسىزلا",
-    "files_lock" : "files_lock"
+    "Force unlock" : "مەجبۇرىي قۇلۇپسىزلا"
 },
 "nplurals=2; plural=(n != 1);");

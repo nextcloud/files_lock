@@ -17,10 +17,10 @@ OC.L10N.register(
     "Automatically locked by {user}" : "{user} заблокировал(а) автоматически",
     "Unlock file" : "Разблокировать файл",
     "Lock file" : "Заблокировать файл",
+    "Unlock file manually" : "Разблокировать файл вручную",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Этот файл автоматически заблокирован клиентом. Если снять блокировку, при сохранении файла может возникнуть конфликт.",
     "Keep lock" : "Оставить блокировку",
     "Force unlock" : "Принудительная разблокировка",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Разрешите пользователям временно блокировать свои файлы, чтобы избежать конфликтов при работе с общими файлами.\n\nℹ️ Начиная с Nextcloud 34, это приложение входит в состав Nextcloud Hub и, следовательно, больше не распространяется через магазин приложений.",
-    "files_lock" : "files_lock"
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Разрешите пользователям временно блокировать свои файлы, чтобы избежать конфликтов при работе с общими файлами.\n\nℹ️ Начиная с Nextcloud 34, это приложение входит в состав Nextcloud Hub и, следовательно, больше не распространяется через магазин приложений."
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");
