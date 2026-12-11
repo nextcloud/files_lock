@@ -20,7 +20,6 @@ OC.L10N.register(
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Acest fișier a fost blocat automat de un client. Eliminarea blocării poate duce la un conflict la salvarea fișierului.",
     "Keep lock" : "Păstrează blocarea",
     "Force unlock" : "Forțează deblocarea",
-    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Le permite utilizatorilor să își blocheze temporar fișierele pentru a evita conflictele atunci când lucrează la fișiere partajate.\n\nℹ️ Începând cu Nextcloud 34, această aplicație este inclusă în Nextcloud Hub și, prin urmare, nu mai este publicată în magazinul de aplicații.",
-    "files_lock" : "files_lock"
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Le permite utilizatorilor să își blocheze temporar fișierele pentru a evita conflictele atunci când lucrează la fișiere partajate.\n\nℹ️ Începând cu Nextcloud 34, această aplicație este inclusă în Nextcloud Hub și, prin urmare, nu mai este publicată în magazinul de aplicații."
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

@@ -19,7 +19,6 @@ OC.L10N.register(
     "Lock file" : "Funga faili",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Faili hii imefungwa kiotomatiki na mteja. Kuondoa kufuli kunaweza kusababisha mzozo kuhifadhi faili.",
     "Keep lock" : "Weka kufuli",
-    "Force unlock" : "Lazimisha kufungua",
-    "files_lock" : "faili_kufuli"
+    "Force unlock" : "Lazimisha kufungua"
 },
 "nplurals=2; plural=(n != 1);");
