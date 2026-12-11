@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\FilesLock\Tests\Unit\Service;
 
+use OC\Files\Storage\DAV;
 use OCA\FilesLock\Db\LocksRequest;
+use OCA\FilesLock\Exceptions\LockNotFoundException;
 use OCA\FilesLock\Exceptions\UnauthorizedUnlockException;
 use OCA\FilesLock\Model\FileLock;
 use OCA\FilesLock\Service\ConfigService;
@@ -18,11 +20,14 @@ use OCA\FilesLock\Service\LockService;
 use OCP\App\IAppManager;
 use OCP\Constants;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Cache\ICache;
+use OCP\Files\Cache\IUpdater;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
 use OCP\Files\Mount\IMountPoint;
+use OCP\Files\Storage\IStorage;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -89,11 +94,45 @@ class LockServiceTest extends TestCase {
 		];
 	}
 
-	private function createLockService(?IAppManager $appManager = null, ?IUserSession $userSession = null): LockService {
+	/**
+	 * @dataProvider lockEtagProvider
+	 */
+	public function testLockEtagPropagation(bool $isDavStorage, int $expectedEtagUpdates): void {
+		$locksRequest = $this->createMock(LocksRequest::class);
+		$locksRequest->method('getFromFileId')->willThrowException(new LockNotFoundException());
+
+		$cache = $this->createMock(ICache::class);
+		$cache->expects($this->exactly($expectedEtagUpdates))->method('update');
+		$updater = $this->createMock(IUpdater::class);
+		$updater->expects($this->once())->method('propagate');
+
+		$storage = $this->createMock(IStorage::class);
+		$storage->method('instanceOfStorage')->willReturnCallback(fn (string $class): bool => $isDavStorage && $class === DAV::class);
+		$storage->method('getCache')->willReturn($cache);
+		$storage->method('getUpdater')->willReturn($updater);
+
+		$node = $this->createMock(File::class);
+		$node->method('getId')->willReturn(42);
+		$node->method('getPermissions')->willReturn(Constants::PERMISSION_UPDATE);
+		$node->method('getStorage')->willReturn($storage);
+		$node->method('getInternalPath')->willReturn('files/Document.docx');
+
+		$service = $this->createLockService(locksRequest: $locksRequest);
+		$service->lock(new LockContext($node, ILock::TYPE_USER, 'bob'));
+	}
+
+	public static function lockEtagProvider(): array {
+		return [
+			'local storage gets a new etag' => [false, 1],
+			'dav storage keeps the remote etag' => [true, 0],
+		];
+	}
+
+	private function createLockService(?IAppManager $appManager = null, ?IUserSession $userSession = null, ?LocksRequest $locksRequest = null): LockService {
 		return new LockService(
 			$this->createMock(IL10N::class),
 			$this->createMock(IUserManager::class),
-			$this->createMock(LocksRequest::class),
+			$locksRequest ?? $this->createMock(LocksRequest::class),
 			$this->createMock(FileService::class),
 			$this->createMock(ConfigService::class),
 			$appManager ?? $this->createMock(IAppManager::class),
