@@ -88,7 +88,7 @@ class FileService {
 
 		$userId = $user->getUID();
 
-		[$root, , $path] = explode('/', trim($uri, '/') . '/', 3);
+		[$root, , $path] = array_pad(explode('/', trim($uri, '/') . '/', 3), 3, '');
 		if ($root !== 'files') {
 			throw new NotFoundException();
 		}
