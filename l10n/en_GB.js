@@ -17,6 +17,7 @@ OC.L10N.register(
     "Automatically locked by {user}" : "Automatically locked by {user}",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file",
+    "Unlock file manually" : "Unlock file manually",
     "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file.",
     "Keep lock" : "Keep lock",
     "Force unlock" : "Force unlock",
