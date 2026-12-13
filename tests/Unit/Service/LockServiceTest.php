@@ -75,7 +75,7 @@ class LockServiceTest extends TestCase {
 		$node->method('getOwner')->willReturn($this->createMock(IUser::class));
 		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
 
-		$current = new FileLock();
+		$current = new FileLock(-1);
 		$current->import(['type' => ILock::TYPE_TOKEN, 'token' => 'lock-token', 'userId' => 'locker']);
 
 		if (!$allowed) {

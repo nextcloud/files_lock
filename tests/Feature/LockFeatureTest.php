@@ -386,6 +386,8 @@ class LockFeatureTest extends TestCase {
 
 		// We should have one lock for that file with 15 minutes ETA
 		$this->assertCount(1, $locks);
+		$this->assertEquals(0, $locks[0]->getTtl(), 'Lock does not have a ttl set.');
+		$this->assertEquals(15 * 60, $locks[0]->getTimeout(), 'Lock has the default timeout.');
 		$this->assertEqualsWithDelta(15 * 60, $locks[0]->getEta(), 2, 'Initial lock ETA should be approximately 15 minutes');
 
 		// going to the future we see the ETA to be 5 minutes

@@ -52,6 +52,7 @@ class LocksRequest extends LocksRequestBuilder {
 			->set('user_id', $qb->createNamedParameter($lock->getOwner()))
 			->set('owner', $qb->createNamedParameter($lock->getDisplayName()))
 			->set('scope', $qb->createNamedParameter($lock->getScope()))
+			->set('creation', $qb->createNamedParameter($lock->getCreatedAt()))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($lock->getId())));
 
 		$qb->executeStatement();
