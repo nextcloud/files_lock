@@ -490,7 +490,7 @@ class LockFeatureTest extends TestCase {
 	public function testInfiniteLockReportsStandardWebdavTimeoutAsInfinite(): void {
 		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(-60))->toLockInfo()->timeout);
 		self::assertSame(LockInfo::TIMEOUT_INFINITE, (new FileLock(0))->toLockInfo()->timeout);
-		self::assertSame(30 * 60, (new FileLock(30 * 60))->toLockInfo()->timeout);
+		self::assertSame(30 * 60, (new FileLock(30))->toLockInfo()->timeout);
 	}
 
 	public function testLockApp(): void {
@@ -587,6 +587,8 @@ class LockFeatureTest extends TestCase {
 
 		// We should have one lock for that file with 15 minutes ETA
 		$this->assertCount(1, $locks);
+		$this->assertEquals(0, $locks[0]->getTtl(), 'Lock does not have a ttl set.');
+		$this->assertEquals(15 * 60, $locks[0]->getTimeout(), 'Lock has the default timeout.');
 		$this->assertEqualsWithDelta(15 * 60, $locks[0]->getEta(), 2, 'Initial lock ETA should be approximately 15 minutes');
 
 		// going to the future we see the ETA to be 5 minutes
