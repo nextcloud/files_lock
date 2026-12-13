@@ -29,13 +29,11 @@ use OCP\Server;
  */
 class LocksRequest {
 	public const string TABLE_LOCKS = 'files_lock';
-	private readonly int $timeout;
 
 	public function __construct(
-		IAppConfig $appConfig,
+		private readonly IAppConfig $appConfig,
 		private readonly IDBConnection $connection,
 	) {
-		$this->timeout = $appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
 	}
 
 	public function save(FileLock $lock): void {
@@ -68,6 +66,7 @@ class LocksRequest {
 			->set('user_id', $qb->createNamedParameter($lock->getOwner()))
 			->set('owner', $qb->createNamedParameter($lock->getDisplayName() ?? ''))
 			->set('scope', $qb->createNamedParameter($lock->getScope()))
+			->set('creation', $qb->createNamedParameter($lock->getCreatedAt()))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($lock->getId())));
 
 		$qb->executeStatement();
@@ -154,11 +153,12 @@ class LocksRequest {
 	 * @throws Exception
 	 */
 	public function getExpiredLocks(int $limit = 0): array {
+		$timeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
 		$now = Server::get(ITimeFactory::class)->getTime();
 		// locks older than this timestamp are expired
-		$expiredTime = $this->timeout === FileLock::ETA_INFINITE
+		$expiredTime = $timeout === FileLock::ETA_INFINITE
 			? 0 // no expiry
-			: $now - $this->timeout * 60;
+			: $now - $timeout * 60;
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('id', 'user_id', 'file_id', 'token', 'creation', 'type', 'ttl', 'owner')
 			->from(self::TABLE_LOCKS)
@@ -204,7 +204,8 @@ class LocksRequest {
 	}
 
 	public function parseLockSelectSql(array $data): FileLock {
-		$lock = new FileLock($this->timeout);
+		$timeout = $this->appConfig->getAppValueInt(ConfigLexicon::LOCK_TIMEOUT);
+		$lock = new FileLock($timeout);
 		$lock->importFromDatabase($data);
 
 		return $lock;
