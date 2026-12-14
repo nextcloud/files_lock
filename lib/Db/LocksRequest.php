@@ -218,4 +218,20 @@ class LocksRequest {
 		$qb->where($qb->expr()->eq('class', $qb->createNamedParameter(Unlock::class)));
 		$qb->executeStatement();
 	}
+
+	/**
+	 * Keyset page over the primary key, so every page is an index range scan.
+	 *
+	 * @return list<FileLock>
+	 */
+	public function getPage(int $afterId, int $limit): array {
+		$qb = $this->connection->getQueryBuilder();
+		$qb->select('id', 'user_id', 'file_id', 'token', 'creation', 'type', 'ttl', 'owner')
+			->from(self::TABLE_LOCKS)
+			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
+			->orderBy('id', 'ASC')
+			->setMaxResults($limit);
+
+		return $this->getLocksFromRequest($qb->executeQuery());
+	}
 }
