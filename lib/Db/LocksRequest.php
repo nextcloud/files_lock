@@ -220,17 +220,30 @@ class LocksRequest {
 	}
 
 	/**
-	 * Keyset page over the primary key, so every page is an index range scan.
+	 * Newest locks first, paged by id so every page continues an index walk:
+	 * the primary key, or `files_lock_user` when filtered by owner.
+	 *
+	 * @param int $beforeId only locks with a lower id, 0 for the first page
+	 * @param ?int $createdBefore only locks created before this unix time
 	 *
 	 * @return list<FileLock>
 	 */
-	public function getPage(int $afterId, int $limit): array {
+	public function getPage(int $beforeId, int $limit, ?string $userId = null, ?int $createdBefore = null): array {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->select('id', 'user_id', 'file_id', 'token', 'creation', 'type', 'ttl', 'owner')
 			->from(self::TABLE_LOCKS)
-			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
-			->orderBy('id', 'ASC')
+			->orderBy('id', 'DESC')
 			->setMaxResults($limit);
+		if ($beforeId > 0) {
+			$qb->andWhere($qb->expr()->lt('id', $qb->createNamedParameter($beforeId, IQueryBuilder::PARAM_INT)));
+		}
+		if ($userId !== null) {
+			$qb->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
+		}
+		if ($createdBefore !== null) {
+			// shortcut: creation is not indexed, it grows with the id, so the walk only skips the locks newer than the cutoff
+			$qb->andWhere($qb->expr()->lt('creation', $qb->createNamedParameter($createdBefore, IQueryBuilder::PARAM_INT)));
+		}
 
 		return $this->getLocksFromRequest($qb->executeQuery());
 	}
