@@ -7,6 +7,7 @@ import { createAppConfig } from '@nextcloud/vite-config'
 export default createAppConfig({
 	init: 'src/init.ts',
 	main: 'src/main.ts',
+	admin: 'src/admin.ts',
 }, {
 	config: {
 		css: {
