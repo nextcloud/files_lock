@@ -133,6 +133,17 @@ class AdminControllerTest extends LockTestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->unlock($file->getId())->getStatus());
 	}
 
+	public function testUnlockOfAnExpiredLockIsNotFound(): void {
+		$this->setLockTimeoutMinutes(1);
+		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('expired.txt', 'AAA');
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::USER1));
+		$this->toTheFuture(120);
+
+		self::assertSame([$file->getId()], array_column($this->controller()->index()->getData()['locks'], 'fileId'));
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->unlock($file->getId())->getStatus());
+		self::assertSame(0, $this->lockRowCount($file->getId()));
+	}
+
 	public function testUnlockRemovesTheLockOfAMissingFile(): void {
 		$this->storeLock(990001);
 

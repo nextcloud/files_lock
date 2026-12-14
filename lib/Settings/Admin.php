@@ -24,6 +24,7 @@ class Admin implements IDelegatedSettings {
 	#[\Override]
 	public function getForm(): TemplateResponse {
 		Util::addScript(Application::APP_ID, 'files_lock-admin');
+		Util::addStyle(Application::APP_ID, 'files_lock-admin');
 		return new TemplateResponse(Application::APP_ID, 'admin');
 	}
 
