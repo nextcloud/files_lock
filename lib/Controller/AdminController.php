@@ -19,6 +19,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\Cache\IFileAccess;
 use OCP\Files\NotFoundException;
 use OCP\IRequest;
@@ -31,20 +32,28 @@ class AdminController extends OCSController {
 		private readonly LocksRequest $locksRequest,
 		private readonly LockService $lockService,
 		private readonly IFileAccess $fileAccess,
+		private readonly ITimeFactory $timeFactory,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
 	/**
-	 * List current locks, ordered by lock id
+	 * List current locks, newest first
 	 *
-	 * @param int $after Return locks with an id above this one, pass `next` of the previous page
+	 * @param int $before Return locks with an id below this one, pass `next` of the previous page
 	 * @param int $limit Page size, capped at MAX_PAGE_SIZE
+	 * @param string $user Only locks of this owner (user id, or app id for app locks)
+	 * @param int $olderThan Only locks created more than this many seconds ago
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
-	public function index(int $after = 0, int $limit = 50): DataResponse {
+	public function index(int $before = 0, int $limit = 50, string $user = '', int $olderThan = 0): DataResponse {
 		$limit = max(1, min($limit, self::MAX_PAGE_SIZE));
-		$locks = $this->locksRequest->getPage($after, $limit + 1);
+		$locks = $this->locksRequest->getPage(
+			$before,
+			$limit + 1,
+			$user !== '' ? $user : null,
+			$olderThan > 0 ? $this->timeFactory->getTime() - $olderThan : null,
+		);
 		$hasMore = count($locks) > $limit;
 		$locks = array_slice($locks, 0, $limit);
 

@@ -53,13 +53,13 @@ class AdminControllerTest extends LockTestCase {
 		return Server::get(AdminController::class);
 	}
 
-	private function storeLock(int $fileId, string $owner = self::USER1): void {
+	private function storeLock(int $fileId, string $owner = self::USER1, ?int $creation = null): void {
 		$lock = new FileLock();
 		$lock->import([
 			'fileId' => $fileId,
 			'userId' => $owner,
 			'token' => 'files_lock/test-' . $fileId,
-			'creation' => time(),
+			'creation' => $creation ?? time(),
 			'type' => ILock::TYPE_USER,
 		]);
 		Server::get(LocksRequest::class)->save($lock);
@@ -76,7 +76,7 @@ class AdminControllerTest extends LockTestCase {
 
 		self::assertNull($data['next']);
 		self::assertCount(2, $data['locks']);
-		[$first, $second] = $data['locks'];
+		[$second, $first] = $data['locks'];
 		self::assertSame($file->getId(), $first['fileId']);
 		self::assertSame('files/locked.txt', $first['path']);
 		self::assertSame(self::USER1, $first['userId']);
@@ -92,14 +92,65 @@ class AdminControllerTest extends LockTestCase {
 			$this->storeLock($fileId);
 		}
 
-		$page = $this->controller()->index(0, 2)->getData();
-		self::assertSame([900001, 900002], array_column($page['locks'], 'fileId'));
+		$page = $this->controller()->index(limit: 2)->getData();
+		self::assertSame([900003, 900002], array_column($page['locks'], 'fileId'), 'newest first');
 		self::assertNull($page['locks'][0]['path']);
 		self::assertSame($page['locks'][1]['id'], $page['next']);
 
-		$page = $this->controller()->index($page['next'], 2)->getData();
-		self::assertSame([900003], array_column($page['locks'], 'fileId'));
+		$page = $this->controller()->index(before: $page['next'], limit: 2)->getData();
+		self::assertSame([900001], array_column($page['locks'], 'fileId'));
 		self::assertNull($page['next']);
+	}
+
+	/**
+	 * Locks of two owners, one, three and ten days old, stored oldest first.
+	 */
+	private function storeAgedLocks(): void {
+		$day = 24 * 60 * 60;
+		$this->storeLock(920010, self::USER1, time() - 10 * $day);
+		$this->storeLock(920020, self::USER2, time() - 10 * $day);
+		$this->storeLock(920030, self::USER1, time() - 3 * $day);
+		$this->storeLock(920040, self::USER2, time() - 3 * $day);
+		$this->storeLock(920050, self::USER1, time() - $day + 60);
+		$this->storeLock(920060, self::USER2, time() - $day + 60);
+	}
+
+	public static function filters(): array {
+		$day = 24 * 60 * 60;
+		return [
+			'owner' => [self::USER1, 0, [920050, 920030, 920010]],
+			'age' => ['', 2 * $day, [920040, 920030, 920020, 920010]],
+			'owner and age' => [self::USER2, 2 * $day, [920040, 920020]],
+			'unknown owner' => ['nobody', 0, []],
+		];
+	}
+
+	#[DataProvider('filters')]
+	public function testFilters(string $user, int $olderThan, array $expected): void {
+		$this->storeAgedLocks();
+
+		$page = $this->controller()->index(user: $user, olderThan: $olderThan)->getData();
+
+		self::assertSame($expected, array_column($page['locks'], 'fileId'));
+		self::assertNull($page['next']);
+	}
+
+	public function testCursorKeepsTheFilters(): void {
+		$this->storeAgedLocks();
+
+		$fileIds = [];
+		$before = 0;
+		for ($pages = 0; $pages < 3; $pages++) {
+			$page = $this->controller()->index(before: $before, limit: 1, user: self::USER1, olderThan: 2 * 24 * 60 * 60)->getData();
+			$fileIds = array_merge($fileIds, array_column($page['locks'], 'fileId'));
+			if ($page['next'] === null) {
+				break;
+			}
+			self::assertTrue($before === 0 || $page['next'] < $before, 'the cursor moves to older locks');
+			$before = $page['next'];
+		}
+
+		self::assertSame([920030, 920010], $fileIds);
 	}
 
 	public static function pageSizes(): array {
@@ -116,7 +167,7 @@ class AdminControllerTest extends LockTestCase {
 			$this->storeLock(910000 + $i);
 		}
 
-		$page = $this->controller()->index(0, $requested)->getData();
+		$page = $this->controller()->index(limit: $requested)->getData();
 
 		self::assertCount($expected, $page['locks']);
 		self::assertNotNull($page['next']);

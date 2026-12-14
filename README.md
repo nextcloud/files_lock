@@ -66,7 +66,7 @@ An access path is the mechanism used to create or remove a lock. Locks can be cr
 
 - **Admin settings**
 
-  The "File locks" section in the basic admin settings lists every current lock and removes any of them, like the CLI does. Admins can delegate this section to a group in the admin delegation settings. Members of that group can then see and remove every lock, whoever holds it. The same is available through the admin OCS API below.
+  The "File locks" section in the basic admin settings lists every current lock, newest first and filterable by owner and age, and removes any of them, like the CLI does. Admins can delegate this section to a group in the admin delegation settings. Members of that group can then see and remove every lock, whoever holds it. The same is available through the admin OCS API below.
 
 ## Commands
 
@@ -324,19 +324,21 @@ Not applicable.
 `GET /apps/files_lock/admin/locks`
 
 ```bash
-curl 'http://admin:admin@nextcloud.local/ocs/v2.php/apps/files_lock/admin/locks?limit=50' -H 'OCS-APIREQUEST: true' -H 'Accept: application/json'
+curl 'http://admin:admin@nextcloud.local/ocs/v2.php/apps/files_lock/admin/locks?limit=50&user=alice&olderThan=86400' -H 'OCS-APIREQUEST: true' -H 'Accept: application/json'
 ```
 
 Requires an admin or a member of a group the "File locks" admin setting is delegated to.
 
 #### Parameters
 
-- `after` (optional): Return locks with a lock id above this one. Pass `next` of the previous page. Defaults to `0`.
+- `before` (optional): Return locks with a lock id below this one. Pass `next` of the previous page. Defaults to `0`, the newest lock.
 - `limit` (optional): Page size, defaults to `50`. Values above `200` are capped to `200`.
+- `user` (optional): Only locks of this owner, an exact user id (or app id for app-owned locks).
+- `olderThan` (optional): Only locks created more than this many seconds ago, e.g. `86400` for older than one day.
 
 #### Success
 
-Locks are ordered by lock id. `next` is the `after` value for the following page, `null` on the last page. `path` is the path of the file inside its storage, `null` when the file no longer exists. `expiresAt` is a Unix timestamp, `null` for locks that do not expire. Lock tokens are not returned.
+Locks are ordered newest first (by lock id). `next` is the `before` value for the following page, `null` on the last page. `path` is the path of the file inside its storage, `null` when the file no longer exists. `expiresAt` is a Unix timestamp, `null` for locks that do not expire. Lock tokens are not returned.
 
 ```json
 {
