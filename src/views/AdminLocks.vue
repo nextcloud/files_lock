@@ -8,17 +8,24 @@ import type { AdminLock } from '../types.ts'
 
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTime from '@nextcloud/vue/components/NcDateTime'
+import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { forceUnlock, listLocks } from '../api.ts'
 import { logger } from '../services/logger.ts'
 import { LockType } from '../types.ts'
 
-const locks = ref<AdminLock[]>([])
-const next = ref<number | null>(null)
-const loading = ref(false)
+const DAY = 24 * 60 * 60
+
+const ageOptions = [
+	{ label: t('files_lock', 'Any age'), seconds: 0 },
+	{ label: t('files_lock', 'Older than 1 day'), seconds: DAY },
+	{ label: t('files_lock', 'Older than 7 days'), seconds: 7 * DAY },
+	{ label: t('files_lock', 'Older than 30 days'), seconds: 30 * DAY },
+]
 
 const typeLabels: Record<LockType, string> = {
 	[LockType.User]: t('files_lock', 'Manual'),
@@ -26,14 +33,26 @@ const typeLabels: Record<LockType, string> = {
 	[LockType.Token]: t('files_lock', 'Client'),
 }
 
+const user = ref('')
+const age = ref(ageOptions[0]!)
+const locks = ref<AdminLock[]>([])
+const next = ref<number | null>(null)
+// cursors of the pages before the current one, the current page starts at the last one
+const cursors = ref<number[]>([0])
+const loading = ref(false)
+
 /**
- * Load the next page of locks
+ * Replace the table with the page starting at the last cursor
  */
-async function loadMore() {
+async function load() {
 	loading.value = true
 	try {
-		const page = await listLocks(next.value ?? 0)
-		locks.value.push(...page.locks)
+		const page = await listLocks({
+			before: cursors.value.at(-1)!,
+			user: user.value.trim(),
+			olderThan: age.value.seconds,
+		})
+		locks.value = page.locks
 		next.value = page.next
 	} catch (error) {
 		logger.error('Failed to load locks', { error })
@@ -41,6 +60,30 @@ async function loadMore() {
 	} finally {
 		loading.value = false
 	}
+}
+
+/**
+ * Start again from the newest lock, after a filter changed
+ */
+function search() {
+	cursors.value = [0]
+	load()
+}
+
+/**
+ * Show the next page
+ */
+function nextPage() {
+	cursors.value.push(next.value!)
+	load()
+}
+
+/**
+ * Show the previous page
+ */
+function previousPage() {
+	cursors.value.pop()
+	load()
 }
 
 /**
@@ -58,13 +101,25 @@ async function unlock(lock: AdminLock) {
 	}
 }
 
-onMounted(loadMore)
+watch(age, search)
+onMounted(load)
 </script>
 
 <template>
 	<NcSettingsSection
 		:name="t('files_lock', 'File locks')"
-		:description="t('files_lock', 'Files that are currently locked. Unlocking a file that is still open in a client or editor may lead to a conflict when it is saved.')">
+		:description="t('files_lock', 'Files that are currently locked, newest first. Unlocking a file that is still open in a client or editor may lead to a conflict when it is saved.')">
+		<div :class="$style.filters">
+			<NcTextField
+				v-model="user"
+				:label="t('files_lock', 'Lock owner (user ID)')"
+				@change="search" />
+			<NcSelect
+				v-model="age"
+				:inputLabel="t('files_lock', 'Lock age')"
+				:options="ageOptions"
+				:clearable="false" />
+		</div>
 		<p v-if="!loading && locks.length === 0">
 			{{ t('files_lock', 'No files are locked') }}
 		</p>
@@ -101,13 +156,31 @@ onMounted(loadMore)
 				</tr>
 			</tbody>
 		</table>
-		<NcButton v-if="next !== null" :disabled="loading" @click="loadMore">
-			{{ t('files_lock', 'Show more') }}
-		</NcButton>
+		<div :class="$style.pagination">
+			<NcButton v-if="cursors.length > 1" :disabled="loading" @click="previousPage">
+				{{ t('files_lock', 'Previous page') }}
+			</NcButton>
+			<NcButton v-if="next !== null" :disabled="loading" @click="nextPage">
+				{{ t('files_lock', 'Next page') }}
+			</NcButton>
+		</div>
 	</NcSettingsSection>
 </template>
 
 <style module>
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: calc(2 * var(--default-grid-baseline));
+	max-width: 700px;
+	margin-block-end: calc(2 * var(--default-grid-baseline));
+}
+
+.filters > * {
+	flex: 1 1 250px;
+}
+
 .table {
 	width: 100%;
 	margin-block-end: calc(2 * var(--default-grid-baseline));
@@ -117,5 +190,10 @@ onMounted(loadMore)
 .table td {
 	padding: var(--default-grid-baseline) calc(2 * var(--default-grid-baseline));
 	text-align: start;
+}
+
+.pagination {
+	display: flex;
+	gap: calc(2 * var(--default-grid-baseline));
 }
 </style>

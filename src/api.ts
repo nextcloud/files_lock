@@ -31,12 +31,15 @@ export async function unlockFile(node: Node) {
 }
 
 /**
- * One page of all current locks, for admins
+ * One page of current locks, newest first, for admins
  *
- * @param after id of the last lock of the previous page
+ * @param params query parameters
+ * @param params.before id of the last lock of the previous page, 0 for the first page
+ * @param params.user only locks of this owner
+ * @param params.olderThan only locks created more than this many seconds ago
  */
-export async function listLocks(after = 0): Promise<{ locks: AdminLock[], next: number | null }> {
-	const result = await axios.get(generateOcsUrl('/apps/files_lock/admin/locks'), { params: { after } })
+export async function listLocks(params: { before: number, user: string, olderThan: number }): Promise<{ locks: AdminLock[], next: number | null }> {
+	const result = await axios.get(generateOcsUrl('/apps/files_lock/admin/locks'), { params })
 	return result.data.ocs.data
 }
 

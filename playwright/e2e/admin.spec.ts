@@ -30,6 +30,15 @@ test('admin can see and remove the lock of another user', async ({ browser, base
 	await expect(row).toBeVisible()
 	await expect(row).toContainText(user.userId)
 	await expect(row.getByRole('cell').first(), 'the admin stylesheet is loaded').toHaveCSS('padding-inline-start', '8px')
+
+	const owner = page.getByRole('textbox', { name: 'Lock owner (user ID)' })
+	await owner.fill(`not-${user.userId}`)
+	await owner.press('Enter')
+	await expect(page.getByText('No files are locked')).toBeVisible()
+	await owner.fill(user.userId)
+	await owner.press('Enter')
+	await expect(row).toBeVisible()
+
 	await row.getByRole('button', { name: 'Unlock' }).click()
 	await expect(row).not.toBeVisible()
 	await page.close()
