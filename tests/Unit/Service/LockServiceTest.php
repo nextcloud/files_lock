@@ -19,6 +19,7 @@ use OCA\FilesLock\Service\LockService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Constants;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Cache\ICache;
 use OCP\Files\Cache\IUpdater;
@@ -33,6 +34,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -128,7 +130,69 @@ class LockServiceTest extends TestCase {
 		];
 	}
 
-	private function createLockService(?IAppManager $appManager = null, ?IUserSession $userSession = null, ?LocksRequest $locksRequest = null): LockService {
+	/**
+	 * @dataProvider unlockAuditProvider
+	 */
+	public function testUnlockAuditLogsOnlyOverrides(int $lockType, string $sessionUser, string $requestOwner, bool $force, ?string $loggedType): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($sessionUser);
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$current = new FileLock();
+		$current->import(['type' => $lockType, 'userId' => 'bob', 'fileId' => 42, 'token' => 'opaquelocktoken:abc']);
+		$locksRequest = $this->createMock(LocksRequest::class);
+		$locksRequest->method('getFromFileId')->with(42)->willReturn($current);
+		$locksRequest->expects($this->once())->method('delete')->with($current);
+
+		$events = [];
+		$eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$eventDispatcher->method('dispatchTyped')->willReturnCallback(static function (Event $event) use (&$events): void {
+			$events[] = $event;
+		});
+
+		$fileOwner = $this->createMock(IUser::class);
+		$fileOwner->method('getUID')->willReturn('alice');
+		$node = $this->createMock(File::class);
+		$node->method('getId')->willReturn(42);
+		$node->method('getPath')->willReturn('/alice/files/doc.md');
+		$node->method('getOwner')->willReturn($fileOwner);
+		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
+		$storage = $this->createMock(IStorage::class);
+		$storage->method('getCache')->willReturn($this->createMock(ICache::class));
+		$storage->method('getUpdater')->willReturn($this->createMock(IUpdater::class));
+		$node->method('getStorage')->willReturn($storage);
+		$node->method('getInternalPath')->willReturn('files/doc.md');
+
+		$service = $this->createLockService(userSession: $userSession, locksRequest: $locksRequest, eventDispatcher: $eventDispatcher);
+		$service->unlock(new LockContext($node, $lockType, $requestOwner), $force);
+
+		if ($loggedType === null) {
+			$this->assertSame([], $events);
+			return;
+		}
+		$this->assertCount(1, $events);
+		$this->assertInstanceOf(CriticalActionPerformedEvent::class, $events[0]);
+		$this->assertSame('Lock on "%s" (file id %s) held by %s (%s lock) was removed by someone other than its owner', $events[0]->getLogMessage());
+		$this->assertSame(['path' => '/alice/files/doc.md', 'fileId' => 42, 'lockOwner' => 'bob', 'lockType' => $loggedType], $events[0]->getParameters());
+		$this->assertSame('files_lock.lock.force_removed', $events[0]->getOperation());
+	}
+
+	public static function unlockAuditProvider(): array {
+		return [
+			'lock owner' => [ILock::TYPE_USER, 'bob', 'bob', false, null],
+			'token holder' => [ILock::TYPE_TOKEN, 'bob', 'opaquelocktoken:abc', false, null],
+			'file owner overrides' => [ILock::TYPE_USER, 'alice', 'alice', false, 'user'],
+			'forced' => [ILock::TYPE_USER, 'admin', 'bob', true, 'user'],
+		];
+	}
+
+	private function createLockService(
+		?IAppManager $appManager = null,
+		?IUserSession $userSession = null,
+		?LocksRequest $locksRequest = null,
+		?IEventDispatcher $eventDispatcher = null,
+	): LockService {
 		return new LockService(
 			$this->createMock(IL10N::class),
 			$this->createMock(IUserManager::class),
@@ -136,7 +200,7 @@ class LockServiceTest extends TestCase {
 			$this->createMock(FileService::class),
 			$this->createMock(IAppConfig::class),
 			$appManager ?? $this->createMock(IAppManager::class),
-			$this->createMock(IEventDispatcher::class),
+			$eventDispatcher ?? $this->createMock(IEventDispatcher::class),
 			$userSession ?? $this->createMock(IUserSession::class),
 			$this->createMock(IRequest::class),
 			$this->createMock(LoggerInterface::class),
