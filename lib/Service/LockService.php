@@ -222,7 +222,8 @@ class LockService {
 			'OCA\Files_External\Config\ConfigAdapter'
 		];
 
-		$isFileOwner = $request->getNode()->getOwner()->getUID() === $this->userSession->getUser()?->getUID()
+		$isFileOwner = $this->userSession->getUser() !== null
+			&& $request->getNode()->getOwner()?->getUID() === $this->userSession->getUser()->getUID()
 			&& !in_array($request->getNode()->getMountPoint()->getMountProvider(), $ignoreFileOwnership);
 
 		// Check the token for token based locks
