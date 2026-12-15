@@ -7,6 +7,7 @@
 
 namespace OCA\FilesLock\DAV;
 
+use OC\Files\Storage\DAV;
 use OCA\DAV\Connector\Sabre\CachingTree;
 use OCA\DAV\Connector\Sabre\Directory;
 use OCA\DAV\Connector\Sabre\FakeLockerPlugin;
@@ -24,7 +25,6 @@ use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
 use OCP\Files\Lock\OwnerLockedException;
 use OCP\Files\Node;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use Sabre\DAV\Exception\LockTokenMatchesRequestUri;
 use Sabre\DAV\INode;
@@ -270,10 +270,9 @@ class LockPlugin extends SabreLockPlugin {
 
 	private function getLockProperties(?FileLock $lock, Node $file): array {
 		// We need to fetch the node again to get the proper new Etag
-		$ownerId = $file->getOwner()?->getUID();
-		$actingUser = $ownerId !== null && $this->userManager->userExists($ownerId)
-			? $ownerId
-			: $this->userSession->getUser()->getUID();
+		$actingUser = $file->getStorage()->instanceOfStorage(DAV::class)
+			? $this->userSession->getUser()->getUID()
+			: $file->getOwner()?->getUID() ?? $this->userSession->getUser()->getUID();
 		$file = $this->fileService->getFileFromId($actingUser, $file->getId());
 		return [
 			FilesPlugin::GETETAG_PROPERTYNAME => $file->getEtag(),
