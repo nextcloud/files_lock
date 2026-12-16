@@ -10,14 +10,22 @@ declare(strict_types=1);
 namespace OCA\FilesLock\Tests\Unit\Service;
 
 use OCA\FilesLock\Db\LocksRequest;
+use OCA\FilesLock\Exceptions\UnauthorizedUnlockException;
+use OCA\FilesLock\Model\FileLock;
 use OCA\FilesLock\Service\ConfigService;
 use OCA\FilesLock\Service\FileService;
 use OCA\FilesLock\Service\LockService;
 use OCP\App\IAppManager;
+use OCP\Constants;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\Lock\ILock;
+use OCP\Files\Lock\LockContext;
+use OCP\Files\Mount\IMountPoint;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -32,19 +40,7 @@ class LockServiceTest extends TestCase {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppInfo')->with('richdocuments')->willReturn($appInfo);
 
-		$service = new LockService(
-			$this->createMock(IL10N::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(LocksRequest::class),
-			$this->createMock(FileService::class),
-			$this->createMock(ConfigService::class),
-			$appManager,
-			$this->createMock(IEventDispatcher::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IRequest::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IRootFolder::class),
-		);
+		$service = $this->createLockService(appManager: $appManager);
 
 		$this->assertSame($expected, $service->getAppName('richdocuments'));
 	}
@@ -56,5 +52,56 @@ class LockServiceTest extends TestCase {
 			'no name' => [[], null],
 			'untranslated name' => [['name' => [['@value' => 'Nextcloud Office']]], null],
 		];
+	}
+
+	/**
+	 * @dataProvider tokenUnlockPermissionProvider
+	 */
+	public function testTokenUnlockPermissions(int $permissions, string $sessionUser, bool $allowed): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($sessionUser);
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$service = $this->createLockService(userSession: $userSession);
+
+		$node = $this->createMock(File::class);
+		$node->method('getPermissions')->willReturn($permissions);
+		$node->method('getOwner')->willReturn($this->createMock(IUser::class));
+		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
+
+		$current = new FileLock();
+		$current->import(['type' => ILock::TYPE_TOKEN, 'token' => 'lock-token', 'userId' => 'locker']);
+
+		if (!$allowed) {
+			$this->expectException(UnauthorizedUnlockException::class);
+		}
+
+		$service->canUnlock(new LockContext($node, ILock::TYPE_TOKEN, 'lock-token'), $current);
+		$this->addToAssertionCount(1);
+	}
+
+	public static function tokenUnlockPermissionProvider(): array {
+		return [
+			'read only' => [Constants::PERMISSION_READ, 'reader', false],
+			'update' => [Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE, 'editor', true],
+			'read only lock owner' => [Constants::PERMISSION_READ, 'locker', true],
+		];
+	}
+
+	private function createLockService(?IAppManager $appManager = null, ?IUserSession $userSession = null): LockService {
+		return new LockService(
+			$this->createMock(IL10N::class),
+			$this->createMock(IUserManager::class),
+			$this->createMock(LocksRequest::class),
+			$this->createMock(FileService::class),
+			$this->createMock(ConfigService::class),
+			$appManager ?? $this->createMock(IAppManager::class),
+			$this->createMock(IEventDispatcher::class),
+			$userSession ?? $this->createMock(IUserSession::class),
+			$this->createMock(IRequest::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(IRootFolder::class),
+		);
 	}
 }
