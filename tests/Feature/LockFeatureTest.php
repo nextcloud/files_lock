@@ -61,6 +61,7 @@ class LockFeatureTest extends TestCase {
 		'etag_test',
 		'test-expired-lock-is-deprecated',
 		'test-expired-lock-is-deprecated-2',
+		'test-folder-share',
 	];
 
 	protected LockManager $lockManager;
@@ -134,6 +135,19 @@ class LockFeatureTest extends TestCase {
 			->get('test-file');
 		$file->putContent('EEE');
 		self::assertEquals('EEE', $file->getContent());
+	}
+
+	public function testLockUserSharedFromSubfolder(): void {
+		$file = $this->loginAndGetUserFolder(self::TEST_USER1)
+			->newFolder('test-folder-share')
+			->newFile('test-file-subfolder', 'AAA');
+		$this->shareFileWithUser($file, self::TEST_USER1, self::TEST_USER2);
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+
+		$this->expectException(ManuallyLockedException::class);
+		$this->loginAndGetUserFolder(self::TEST_USER2)
+			->get('test-file-subfolder')
+			->putContent('BBB');
 	}
 
 	public function testLockEtag(): void {

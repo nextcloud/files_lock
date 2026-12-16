@@ -10,7 +10,6 @@ namespace OCA\FilesLock\Storage;
 use OC\Files\Storage\Wrapper\Wrapper;
 use OCA\FilesLock\Exceptions\LockNotFoundException;
 use OCA\FilesLock\Model\FileLock;
-use OCA\FilesLock\Service\FileService;
 use OCA\FilesLock\Service\LockService;
 use OCP\Constants;
 use OCP\Files\InvalidPathException;
@@ -25,9 +24,6 @@ use OCP\Lock\ManuallyLockedException;
 
 class LockWrapper extends Wrapper {
 	private readonly ILockManager $lockManager;
-
-	/** @var FileService */
-	private $fileService;
 
 	/** @var LockService */
 	private $lockService;
@@ -45,7 +41,6 @@ class LockWrapper extends Wrapper {
 
 		$this->lockManager = $arguments['lock_manager'];
 		$this->userSession = $arguments['user_session'];
-		$this->fileService = $arguments['file_service'];
 		$this->lockService = $arguments['lock_service'];
 	}
 
@@ -60,13 +55,10 @@ class LockWrapper extends Wrapper {
 		$user = $this->userSession->getUser();
 		if ($user !== null) {
 			$viewerId = $user->getUID();
-			$ownerId = $viewerId;
-		} else {
-			$ownerId = $this->getOwner($path);
 		}
 
 		/** @var FileLock $lock */
-		if (!$this->isPathLocked($ownerId, $path, $viewerId, $lock)) {
+		if (!$this->isPathLocked($path, $viewerId, $lock)) {
 			return true;
 		}
 
@@ -84,18 +76,13 @@ class LockWrapper extends Wrapper {
 		}
 	}
 
-	protected function isPathLocked(string $ownerId, string $path, string $viewerId, ?FileLock &$lock = null): bool {
-		try {
-			$file = $this->fileService->getFileFromPath($ownerId, $path);
-		} catch (NotFoundException) {
+	protected function isPathLocked(string $path, string $viewerId, ?FileLock &$lock = null): bool {
+		$fileId = $this->getCache()->getId($path);
+		if ($fileId === -1) {
 			return false;
 		}
 
-		if ($file->getId() === null) {
-			return false;
-		}
-
-		return $this->isFileLocked($file->getId(), $viewerId, $lock);
+		return $this->isFileLocked($fileId, $viewerId, $lock);
 	}
 
 	protected function isFileLocked(int $fileId, string $viewerId, ?FileLock &$lock = null): bool {
