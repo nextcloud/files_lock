@@ -315,22 +315,40 @@ class LockFeatureTest extends TestCase {
 		self::assertEquals('CCC', $file->getContent());
 	}
 
-	public function testExpiredLocksAreDeprecated(): void {
+	public static function expiryProvider(): array {
+		return [
+			// config, lock ttl, time passed, expired
+			[ -1, 0, 31, false],
+			[ 30, 0, 29, false],
+			[ 30, 0, 31, true],
+			[ 30, -1, 31, false],
+			[ 20, 30 * 60, 29, false],
+			[ 40, 30 * 60, 31, true],
+			[ -1, -1, 31, false],
+			[ -1, 30 * 60, 29, false],
+			[ -1, 30 * 60, 31, true],
+		];
+	}
+
+	#[DataProvider('expiryProvider')]
+	public function testTTLdeterminesExpiryWhenSet(int $configTimeout, int $ttl, int $time, bool $expected): void {
 		$service = \OCP\Server::get(LockService::class);
-		\OCP\Server::get(IConfig::class)->setAppValue(Application::APP_ID, ConfigLexicon::LOCK_TIMEOUT, 30);
+		\OCP\Server::get(IConfig::class)->setAppValue(Application::APP_ID, ConfigLexicon::LOCK_TIMEOUT, $configTimeout);
 		$file = $this->loginAndGetUserFolder(self::TEST_USER1)
-			->newFile('test-expired-lock', 'AAA');
+			->newFile('test-lock-expiry', 'AAA');
 		$lock = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
-		// Travel past the 30m timeout window.
-		$this->toTheFuture(30 * 60 + 1);
+		if ($ttl !== 0) {
+			$lock->setTTL($ttl);
+			$service->update($lock);
+		}
+		$this->toTheFuture($time * 60);
 		$mapToIds = fn (ILock $deprecatedLock): int => $deprecatedLock->getId();
 		$deprecated = array_map($mapToIds, $service->getDeprecatedLocks());
-
-		self::assertContains(
-			$lock->getId(),
-			$deprecated,
-			'The expired lock created by this test should be returned as deprecated.',
-		);
+		if ($expected) {
+			self::assertContains($lock->getId(), $deprecated);
+		} else {
+			self::assertNotContains($lock->getId(), $deprecated);
+		}
 	}
 
 	public function testChangedTimeoutAppliesToExistingLocks(): void {
@@ -371,22 +389,23 @@ class LockFeatureTest extends TestCase {
 		);
 	}
 
-	public function testRenewedLocksDoNotSaturateDeprecatedQuery(): void {
+	public function testValidLocksDoNotSaturateDeprecatedQuery(): void {
 		$service = \OCP\Server::get(LockService::class);
 		\OCP\Server::get(IConfig::class)->setAppValue(Application::APP_ID, ConfigLexicon::LOCK_TIMEOUT, 30);
 		$file = $this->loginAndGetUserFolder(self::TEST_USER1)
 			->newFile('test-expired-lock', 'AAA');
 		$expired = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
-		$renewed = [];
+		$renew = [];
 		for ($i = 0; $i < 10; $i++) {
 			$file = $this->loginAndGetUserFolder(self::TEST_USER1)
 				->newFile('test-expired-lock-' . $i, 'AAA');
-			$renewed[] = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+			$renewed = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+			$renew[] = $file;
 		}
 		// Travel 15m to expand the timeout window.
 		$this->toTheFuture(15 * 60);
-		foreach ($renewed as $lock) {
-			$lock = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+		foreach ($renew as $file) {
+			$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
 		}
 		// Travel past the original 30m timeout window.
 		$this->toTheFuture(15 * 60 + 1);
@@ -394,6 +413,11 @@ class LockFeatureTest extends TestCase {
 		$deprecated = array_map($mapToIds, $service->getDeprecatedLocks(10));
 		self::assertContains(
 			$expired->getId(),
+			$deprecated,
+			'The exired lock should not be returned as deprecated despite the renewed locks.',
+		);
+		self::assertNotContains(
+			$renewed->getId(),
 			$deprecated,
 			'The exired lock should not be returned as deprecated despite the renewed locks.',
 		);
