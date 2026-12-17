@@ -1,4 +1,7 @@
 { "translations": {
+    "File is currently locked by %s" : "Fitxategia %s(e)k blokeatuta dago une honetan",
+    "File is not locked" : "Fitxategia ez dago blokeatuta",
+    "File can only be locked with update permissions." : "Fitxategia eguneratze-baimenekin soilik blokea daiteke.",
     "File can only be unlocked by providing a valid owner lock token" : "Fitxategia jabearen blokeo-token baliozko bat emanez soilik desblokea daiteke",
     "File can only be unlocked by the owner of the lock" : "Fitxategia blokeoaren jabearengatik desblokeatuta izan daiteke soilik",
     "Desktop client" : "Mahaigaineko bezeroa",
@@ -7,7 +10,15 @@
     "Temporary files lock" : "Aldi baterako fitxategien blokeoak",
     "Temporary lock your files" : "Zure fitxategiak aldi baterako blokeatu",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Eman aukera zure erabiltzaileei aldi baterako haien fitxategiak blokeatzeko partekatutako fitxategiekin lan egiten duten bitartean gatazkak ekiditeko.",
+    "Manually locked by {user}" : "{user}(e)k eskuz blokeatua",
+    "Locked by editing online in {app}" : "{app}(e)n linean editatzeagatik blokeatua",
+    "Automatically locked by {user}" : "{user}(e)k automatikoki blokeatua",
     "Unlock file" : "Desblokeatu fitxategia",
-    "Lock file" : "Fitxategia blokeatu"
+    "Lock file" : "Fitxategia blokeatu",
+    "Unlock file manually" : "Desblokeatu fitxategia eskuz",
+    "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "Bezero batek fitxategi hau automatikoki blokeatu du. Blokeoa kentzeak gatazka bat eragin dezake fitxategia gordetzean.",
+    "Keep lock" : "Mantendu blokeoa",
+    "Force unlock" : "Behartu desblokeoa",
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "Eman aukera zure erabiltzaileei aldi baterako haien fitxategiak blokeatzeko partekatutako fitxategiekin lan egiten duten bitartean gatazkak ekiditeko.\n\nℹ️ Nextcloud 34tik aurrera, aplikazio hau Nextcloud Hub-ekin batera dator, eta, beraz, jada ez da Aplikazio Dendaren bidez argitaratzen."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
