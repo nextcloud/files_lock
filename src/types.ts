@@ -17,3 +17,14 @@ export type LockState = {
 	lockOwnerEditor: string
 	lockTime: number
 }
+
+export type AdminLock = {
+	id: number
+	fileId: number
+	path: string | null
+	userId: string
+	displayName: string | null
+	type: LockType
+	creation: number
+	expiresAt: number | null
+}

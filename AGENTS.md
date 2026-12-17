@@ -56,6 +56,7 @@ Every access path goes through `LockService`:
 | Native WebDAV token locks | `DAV/LockBackend`, created by `LockPlugin` |
 | PROPFIND `nc:lock*` properties | `LockPlugin::customProperties()` |
 | CLI | `Command/Lock` (`occ files:lock`) |
+| Admin OCS `GET /admin/locks`, `DELETE /admin/locks/{fileId}` | `AdminController` (admin or delegated `Settings/Admin`), forced unlock through `LockService::unlockFile()` |
 | Expiry | `Cron/Unlock` plus lazy cleanup when locks are read |
 
 Enforcement is separate from creation: `BeforeFileSystemSetupListener` wraps every storage in `Storage/LockWrapper`, which throws `ManuallyLockedException` on writes, deletes, and renames of locked files. App-owned locks are only writable inside a matching `ILockManager::runInScope()` context. Locks on federated/remote DAV storages are read through `LockService::getRemoteLockFromDav()`.
@@ -64,9 +65,11 @@ The only config key is `lock_timeout` (minutes, `-1` = never), declared in `Conf
 
 ### Frontend (`src/`)
 
-A small TypeScript bundle that plugs into the Files app. There is no Vue app and no store: lock state comes from the `nc:lock*` DAV properties on each file node (`src/init.ts` registers them, `src/helper.ts` reads them from `node.attributes`). `src/main.ts` registers the file actions. After a lock change it updates the node attributes and emits `files:node:updated`.
+A small TypeScript bundle that plugs into the Files app. There is no store: lock state comes from the `nc:lock*` DAV properties on each file node (`src/init.ts` registers them, `src/helper.ts` reads them from `node.attributes`). `src/main.ts` registers the file actions. After a lock change it updates the node attributes and emits `files:node:updated`.
 
-Vite (`@nextcloud/vite-config`) builds the two entries `init` and `main` into `js/files_lock-init.mjs`, `js/files_lock-main.mjs`, and `css/files_lock-main.css`. `Listeners/LoadAdditionalScripts` loads them on the Files page.
+The admin settings section is a small Vue app: `src/admin.ts` mounts `src/views/AdminLocks.vue`, which pages through the admin OCS API.
+
+Vite (`@nextcloud/vite-config`) builds the entries `init`, `main` and `admin` into `js/files_lock-<entry>.mjs` and their CSS. `Listeners/LoadAdditionalScripts` loads `init` and `main` on the Files page, `Settings/Admin` loads `admin`.
 
 ## Conventions
 
