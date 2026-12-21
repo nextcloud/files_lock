@@ -4,6 +4,12 @@
 -->
 # Changelog
 
+## 32.0.7
+
+### Fixed
+- [stable32] chore: improve unlock handling for token locks by @benjaminfrueh [#1552](https://github.com/nextcloud/files_lock/pull/1552)
+- [stable32] fix(lock): only return string app names from getAppName by @juliusknorr [#1394](https://github.com/nextcloud/files_lock/pull/1394)
+
 ## 32.0.6
 
 ### Fixed
