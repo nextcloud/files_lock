@@ -64,6 +64,10 @@ An access path is the mechanism used to create or remove a lock. Locks can be cr
 
   An existing lock of any type can be removed using the CLI as well, including token-owned locks.
 
+- **Admin settings**
+
+  The "File locks" section in the basic admin settings lists every current lock, newest first and filterable by owner and age, and removes any of them, like the CLI does. Admins can delegate this section to a group in the admin delegation settings. Members of that group can then see and remove every lock, whoever holds it. The same is available through the admin OCS API below.
+
 ## Commands
 
 ![](screenshots/cli.png)
@@ -314,3 +318,61 @@ Not applicable.
  </data>
 </ocs>
 ```
+
+### Listing locks (admin)
+
+`GET /apps/files_lock/admin/locks`
+
+```bash
+curl 'http://admin:admin@nextcloud.local/ocs/v2.php/apps/files_lock/admin/locks?limit=50&user=alice&olderThan=86400' -H 'OCS-APIREQUEST: true' -H 'Accept: application/json'
+```
+
+Requires an admin or a member of a group the "File locks" admin setting is delegated to.
+
+#### Parameters
+
+- `before` (optional): Return locks with a lock id below this one. Pass `next` of the previous page. Defaults to `0`, the newest lock.
+- `limit` (optional): Page size, defaults to `50`. Values above `200` are capped to `200`.
+- `user` (optional): Only locks of this owner, an exact user id (or app id for app-owned locks).
+- `olderThan` (optional): Only locks created more than this many seconds ago, e.g. `86400` for older than one day.
+
+#### Success
+
+Locks are ordered newest first (by lock id). `next` is the `before` value for the following page, `null` on the last page. `path` is the path of the file inside its storage, `null` when the file no longer exists. `expiresAt` is a Unix timestamp, `null` for locks that do not expire. Lock tokens are not returned.
+
+```json
+{
+  "ocs": {
+    "meta": { "status": "ok", "statuscode": 200, "message": "OK" },
+    "data": {
+      "locks": [
+        {
+          "id": 12,
+          "fileId": 123,
+          "path": "files/Documents/report.odt",
+          "userId": "alice",
+          "displayName": "Alice",
+          "type": 0,
+          "creation": 1765450000,
+          "expiresAt": null
+        }
+      ],
+      "next": 12
+    }
+  }
+}
+```
+
+### Removing a lock (admin)
+
+`DELETE /apps/files_lock/admin/locks/{fileId}`
+
+```bash
+curl -X DELETE 'http://admin:admin@nextcloud.local/ocs/v2.php/apps/files_lock/admin/locks/123' -H 'OCS-APIREQUEST: true'
+```
+
+Removes the lock of the file regardless of its type and owner, like `occ files:lock --unlock`. A lock whose file no longer exists is removed as well. Requires an admin or a member of a group the "File locks" admin setting is delegated to.
+
+#### Error status codes
+
+- 404 The file is not locked, for example because the lock expired or was already removed
