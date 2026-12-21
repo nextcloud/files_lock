@@ -4,6 +4,20 @@
 -->
 # Changelog
 
+## 33.0.7
+
+### Fixed
+- chore: improve unlock handling for token locks by @blizzz [#1476](https://github.com/nextcloud/files_lock/pull/1476)
+- fix(lock): move the etag when a lock is dropped for having expired by @solracsf [#1426](https://github.com/nextcloud/files_lock/pull/1426)
+- fix: widen lock identifiers and durations to bigint by @juliusknorr [#1321](https://github.com/nextcloud/files_lock/pull/1321)
+- fix(uninstall): make occ files:lock --uninstall work again by @mejo- [#1323](https://github.com/nextcloud/files_lock/pull/1323)
+- fix(lock): only return string app names from getAppName by @juliusknorr [#1395](https://github.com/nextcloud/files_lock/pull/1395)
+- fix(l10n): Translate the title of the manual unlock dialog by @rakekniven [#1523](https://github.com/nextcloud/files_lock/pull/1523)
+
+### Other
+- build: exclude development files from app releases by @skjnldsv [#1510](https://github.com/nextcloud/files_lock/pull/1510)
+- fix(deps): require PHP 8.2 to match nextcloud/ocp stable33 by @solracsf [#1283](https://github.com/nextcloud/files_lock/pull/1283)
+
 ## 33.0.6
 
 ### Fixed
