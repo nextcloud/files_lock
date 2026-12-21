@@ -4,6 +4,12 @@
 -->
 # Changelog
 
+## 31.0.6
+
+### Fixed
+
+- [stable31] chore: improve unlock handling for token locks by @benjaminfrueh [#1553](https://github.com/nextcloud/files_lock/pull/1553)
+
 ## 31.0.5
 
 ### Fixed
