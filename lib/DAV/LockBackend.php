@@ -65,6 +65,12 @@ class LockBackend implements BackendInterface {
 	 */
 	#[\Override]
 	public function lock($uri, LockInfo $lockInfo): bool {
+		if ($this->userSession->getUser() === null) {
+			// Public link requests have no user to own a lock, so acknowledge the
+			// lock without storing it.
+			return true;
+		}
+
 		try {
 			$file = $this->getFileFromUri($uri);
 			$lock = $this->lockService->lock(new LockContext(
