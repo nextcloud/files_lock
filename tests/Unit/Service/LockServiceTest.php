@@ -143,7 +143,7 @@ class LockServiceTest extends TestCase {
 		$node->method('getOwner')->willReturn(null);
 		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
 
-		$current = new FileLock();
+		$current = new FileLock(-1);
 		$current->import(['type' => ILock::TYPE_USER, 'userId' => 'alice']);
 
 		$this->expectException(UnauthorizedUnlockException::class);
