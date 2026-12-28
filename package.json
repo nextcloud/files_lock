@@ -9,6 +9,7 @@
     "dev": "vite --mode development build",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
+    "playwright": "playwright test",
     "start:nextcloud": "node playwright/start-nextcloud-server.mjs",
     "stylelint": "stylelint 'src/**/*.vue'",
     "stylelint:fix": "stylelint src/**/*.vue --fix",
