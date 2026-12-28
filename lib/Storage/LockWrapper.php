@@ -51,6 +51,10 @@ class LockWrapper extends Wrapper {
 	 * @throws LockedException
 	 */
 	protected function checkPermissions($path, $permissions): bool {
+		if ($permissions === Constants::PERMISSION_READ) {
+			return true;
+		}
+
 		$viewerId = '';
 		$user = $this->userSession->getUser();
 		if ($user !== null) {
@@ -77,6 +81,10 @@ class LockWrapper extends Wrapper {
 	}
 
 	protected function isPathLocked(string $path, string $viewerId, ?FileLock &$lock = null): bool {
+		if (str_starts_with($path, 'files_trashbin/')) {
+			return false;
+		}
+
 		$fileId = $this->getCache()->getId($path);
 		if ($fileId === -1) {
 			return false;
