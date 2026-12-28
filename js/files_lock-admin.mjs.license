@@ -1,0 +1,20 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: Evan You
+SPDX-FileCopyrightText: Jeff Sagal <sagalbot@gmail.com>
+SPDX-FileCopyrightText: Nextcloud GmbH and Nextcloud contributors
+SPDX-FileCopyrightText: files_lock developers
+
+This file is generated from multiple sources. Included packages:
+- @nextcloud/vue
+	- version: 9.15.0
+	- license: AGPL-3.0-or-later
+- @nextcloud/vue-select
+	- version: 4.1.0
+	- license: MIT
+- @vitejs/plugin-vue
+	- version: 6.0.7
+	- license: MIT
+- files_lock
+	- version: 36.0.0-dev.0
+	- license: AGPL-3.0-or-later
