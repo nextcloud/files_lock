@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\FilesLock\Tests\Feature;
 
 use OC\Files\Lock\LockManager;
+use OCA\Files_Sharing\Listener\SharesUpdatedListener;
 use OCA\FilesLock\AppInfo\Application;
 use OCA\FilesLock\ConfigLexicon;
 use OCA\FilesLock\Db\LocksRequest;
@@ -60,6 +61,8 @@ abstract class LockTestCase extends TestCase {
 		$this->overwriteService(ITimeFactory::class, $this->timeFactory);
 		$this->clearLocks();
 		$this->setLockTimeoutMinutes(-1);
+		// always update share mounts right away, not only in the first seconds of the test run
+		\OCP\Server::get(SharesUpdatedListener::class)->setCutOffMarkTime(-1);
 		\OC_Hook::$thrownExceptions = [];
 	}
 
