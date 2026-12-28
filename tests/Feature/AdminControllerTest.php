@@ -21,6 +21,7 @@ use OCA\FilesLock\Db\LocksRequest;
 use OCA\FilesLock\Model\FileLock;
 use OCA\FilesLock\Settings\Admin;
 use OCP\AppFramework\Http;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\LockContext;
 use OCP\IConfig;
@@ -28,6 +29,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IRequestId;
 use OCP\IUserManager;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Server;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -94,6 +96,12 @@ class AdminControllerTest extends LockTestCase {
 		$this->setLockTimeoutMinutes(30);
 		[$lock] = $this->controller()->index()->getData()['locks'];
 		self::assertSame($lock['creation'] + 30 * 60, $lock['expiresAt']);
+
+		$stored = $this->storedLock($file->getId());
+		$stored->setTTL(600);
+		Server::get(LocksRequest::class)->update($stored);
+		[$lock] = $this->controller()->index()->getData()['locks'];
+		self::assertSame($lock['creation'] + 600, $lock['expiresAt'], 'the ttl of the lock wins');
 	}
 
 	public function testPathIsTheOneTheLockOwnerSees(): void {
@@ -244,9 +252,17 @@ class AdminControllerTest extends LockTestCase {
 
 	public function testUnlockRemovesTheLockOfAMissingFile(): void {
 		$this->storeLock(990001);
+		$events = [];
+		$listener = function (CriticalActionPerformedEvent $event) use (&$events): void {
+			$events[] = $event->getParameters();
+		};
+		$dispatcher = Server::get(IEventDispatcher::class);
+		$dispatcher->addListener(CriticalActionPerformedEvent::class, $listener);
 
 		self::assertSame(Http::STATUS_OK, $this->controller()->unlock(990001)->getStatus());
+		$dispatcher->removeListener(CriticalActionPerformedEvent::class, $listener);
 		self::assertSame(0, $this->lockRowCount(990001));
+		self::assertSame([['path' => '', 'fileId' => 990001, 'lockOwner' => self::USER1, 'lockType' => 'user']], $events);
 	}
 
 	/**

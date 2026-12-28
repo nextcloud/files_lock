@@ -253,7 +253,7 @@ class LocksRequest {
 			$qb->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
 		}
 		if ($createdBefore !== null) {
-			// shortcut: creation is not indexed, it grows with the id, so the walk only skips the locks newer than the cutoff
+			// shortcut: creation is not indexed, so the walk by id also reads the locks newer than the cutoff
 			$qb->andWhere($qb->expr()->lt('creation', $qb->createNamedParameter($createdBefore, IQueryBuilder::PARAM_INT)));
 		}
 

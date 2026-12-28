@@ -334,7 +334,7 @@ Requires an admin or a member of a group the "File locks" admin setting is deleg
 - `before` (optional): Return locks with a lock id below this one. Pass `next` of the previous page. Defaults to `0`, the newest lock.
 - `limit` (optional): Page size, defaults to `50`. Values above `200` are capped to `200`.
 - `user` (optional): Only locks of this owner, an exact user id (or app id for app-owned locks).
-- `olderThan` (optional): Only locks created more than this many seconds ago, e.g. `86400` for older than one day.
+- `olderThan` (optional): Only locks created or last refreshed more than this many seconds ago, e.g. `86400` for older than one day.
 
 #### Success
 

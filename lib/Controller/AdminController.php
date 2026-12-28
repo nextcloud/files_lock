@@ -47,7 +47,7 @@ class AdminController extends OCSController {
 	 * @param int $before Return locks with an id below this one, pass `next` of the previous page
 	 * @param int $limit Page size, capped at MAX_PAGE_SIZE
 	 * @param string $user Only locks of this owner (user id, or app id for app locks)
-	 * @param int $olderThan Only locks created more than this many seconds ago
+	 * @param int $olderThan Only locks created or last refreshed more than this many seconds ago
 	 */
 	#[AuthorizedAdminSetting(settings: Admin::class)]
 	public function index(int $before = 0, int $limit = 50, string $user = '', int $olderThan = 0): DataResponse {
@@ -104,8 +104,7 @@ class AdminController extends OCSController {
 			try {
 				$this->lockService->unlockFile($fileId, '', true);
 			} catch (NotFoundException) {
-				// the locked file is gone, drop the leftover lock row
-				$this->lockService->removeLocks([$this->lockService->getLockFromFileId($fileId)]);
+				$this->lockService->removeOrphanedLock($fileId);
 			}
 		} catch (LockNotFoundException) {
 			return new DataResponse([], Http::STATUS_NOT_FOUND);
