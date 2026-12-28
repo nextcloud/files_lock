@@ -57,6 +57,10 @@ class LockWrapper extends Wrapper {
 	 * @throws LockedException
 	 */
 	protected function checkPermissions($path, $permissions): bool {
+		if ($permissions === Constants::PERMISSION_READ) {
+			return true;
+		}
+
 		$viewerId = '';
 		$user = $this->userSession->getUser();
 		if ($user !== null) {
