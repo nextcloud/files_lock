@@ -276,8 +276,11 @@ class LockService {
 			);
 		}
 
+		// Clients may release a user lock with the token type if their local lock state is outdated
+		$isUserLockReleasedAsToken = $current->getType() === ILock::TYPE_USER && $request->getType() === ILock::TYPE_TOKEN;
+
 		// Otherwise, we check if the owner (user id OR app id) for a match
-		if ($isSameOwner && $isSameType) {
+		if ($isSameOwner && ($isSameType || $isUserLockReleasedAsToken)) {
 			return;
 		}
 

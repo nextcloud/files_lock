@@ -158,6 +158,39 @@ class LockServiceTest extends TestCase {
 	}
 
 	/**
+	 * @dataProvider unlockTypeProvider
+	 */
+	public function testUnlockWithDifferentType(int $currentType, int $requestType, string $requestOwner, bool $allowed): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($this->createConfiguredMock(IUser::class, ['getUID' => $requestOwner]));
+
+		$service = $this->createLockService(userSession: $userSession);
+
+		$node = $this->createMock(File::class);
+		$node->method('getOwner')->willReturn(null);
+		$node->method('getMountPoint')->willReturn($this->createMock(IMountPoint::class));
+
+		$current = new FileLock(-1);
+		$current->import(['type' => $currentType, 'userId' => 'alice', 'token' => 'lock-token']);
+
+		if (!$allowed) {
+			$this->expectException(UnauthorizedUnlockException::class);
+		}
+
+		$service->canUnlock(new LockContext($node, $requestType, $requestOwner), $current);
+		$this->addToAssertionCount(1);
+	}
+
+	public static function unlockTypeProvider(): array {
+		return [
+			'own user lock released as token lock' => [ILock::TYPE_USER, ILock::TYPE_TOKEN, 'alice', true],
+			'own user lock released as app lock' => [ILock::TYPE_USER, ILock::TYPE_APP, 'alice', false],
+			'user lock of someone else released as token lock' => [ILock::TYPE_USER, ILock::TYPE_TOKEN, 'bob', false],
+			'app lock released as token lock' => [ILock::TYPE_APP, ILock::TYPE_TOKEN, 'alice', false],
+		];
+	}
+
+	/**
 	 * @dataProvider unlockAuditProvider
 	 */
 	public function testUnlockAuditLogsOnlyOverrides(int $lockType, string $sessionUser, string $requestOwner, bool $force, ?string $loggedType): void {
