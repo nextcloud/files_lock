@@ -1,6 +1,24 @@
 { "translations": {
+    "File is currently locked by %s" : "ขณะนี้ไฟล์ถูกล็อกโดย %s",
+    "File is not locked" : "ไฟล์ไม่ได้ถูกล็อก",
+    "File can only be locked with update permissions." : "ล็อกไฟล์ได้เฉพาะเมื่อมีสิทธิ์อัปเดตเท่านั้น",
+    "File can only be unlocked by providing a valid owner lock token" : "ปลดล็อกไฟล์ได้เฉพาะเมื่อระบุโทเค็นเจ้าของการล็อกที่ถูกต้อง",
+    "File can only be unlocked by the owner of the lock" : "เฉพาะเจ้าของการล็อกเท่านั้นที่ปลดล็อกไฟล์ได้",
     "Desktop client" : "ไคลเอ็นต์เดสก์ท็อป",
-    "Unlock file" : "Unlock file",
-    "Lock file" : "Lock file"
+    "iOS client" : "ไคลเอ็นต์ iOS",
+    "Android client" : "ไคลเอ็นต์ Android",
+    "Temporary files lock" : "การล็อกไฟล์ชั่วคราว",
+    "Temporary lock your files" : "ล็อกไฟล์ของคุณชั่วคราว",
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "ให้ผู้ใช้ของคุณล็อกไฟล์ของตนชั่วคราว เพื่อหลีกเลี่ยงความขัดแย้งขณะทำงานกับไฟล์ที่แชร์",
+    "Manually locked by {user}" : "{user} ล็อกด้วยตนเอง",
+    "Locked by editing online in {app}" : "ถูกล็อกเนื่องจากกำลังแก้ไขออนไลน์ใน {app}",
+    "Automatically locked by {user}" : "{user} ล็อกโดยอัตโนมัติ",
+    "Unlock file" : "ปลดล็อกไฟล์",
+    "Lock file" : "ล็อกไฟล์",
+    "Unlock file manually" : "ปลดล็อกไฟล์ด้วยตนเอง",
+    "This file has been locked automatically by a client. Removing the lock may lead to a conflict saving the file." : "ไคลเอ็นต์ล็อกไฟล์นี้โดยอัตโนมัติ การปลดล็อกอาจทำให้เกิดความขัดแย้งเมื่อบันทึกไฟล์",
+    "Keep lock" : "คงการล็อกไว้",
+    "Force unlock" : "บังคับปลดล็อก",
+    "Allow your users to temporary lock their files to avoid conflicts while working on shared files.\n\nℹ️ As of Nextcloud 34 this app is bundled with Nextcloud Hub and hence not released through the appstore anymore." : "ให้ผู้ใช้ของคุณล็อกไฟล์ของตนชั่วคราว เพื่อหลีกเลี่ยงความขัดแย้งขณะทำงานกับไฟล์ที่แชร์\n\nℹ️ ตั้งแต่ Nextcloud 34 เป็นต้นไป แอปนี้รวมมากับ Nextcloud Hub จึงไม่เผยแพร่ผ่าน App Store อีกต่อไป"
 },"pluralForm" :"nplurals=1; plural=0;"
 }
