@@ -44,6 +44,10 @@ Allow your users to temporary lock their files to avoid conflicts while working 
 		<command>OCA\FilesLock\Command\Lock</command>
 	</commands>
 
+	<settings>
+		<admin>OCA\FilesLock\Settings\Admin</admin>
+	</settings>
+
 	<sabre>
 		<plugins>
 			<plugin>OCA\FilesLock\DAV\LockPlugin</plugin>
