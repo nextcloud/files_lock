@@ -54,7 +54,7 @@ class AdminControllerTest extends LockTestCase {
 	}
 
 	private function storeLock(int $fileId, string $owner = self::USER1, ?int $creation = null): void {
-		$lock = new FileLock();
+		$lock = new FileLock(-1);
 		$lock->import([
 			'fileId' => $fileId,
 			'userId' => $owner,
@@ -68,9 +68,8 @@ class AdminControllerTest extends LockTestCase {
 	public function testListsLocksOfAllUsersWithoutToken(): void {
 		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('locked.txt', 'AAA');
 		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::USER1));
-		$this->setLockTimeoutMinutes(30);
-		$expiring = $this->loginAndGetUserFolder(self::USER2)->newFile('expiring.txt', 'AAA');
-		$this->lockManager->lock(new LockContext($expiring, ILock::TYPE_USER, self::USER2));
+		$other = $this->loginAndGetUserFolder(self::USER2)->newFile('other.txt', 'AAA');
+		$this->lockManager->lock(new LockContext($other, ILock::TYPE_USER, self::USER2));
 
 		$data = $this->controller()->index()->getData();
 
@@ -81,10 +80,20 @@ class AdminControllerTest extends LockTestCase {
 		self::assertSame('/' . self::USER1 . '/files/locked.txt', $first['path']);
 		self::assertSame(self::USER1, $first['userId']);
 		self::assertSame(ILock::TYPE_USER, $first['type']);
-		self::assertNull($first['expiresAt']);
 		self::assertArrayNotHasKey('token', $first);
 		self::assertSame(self::USER2, $second['userId']);
-		self::assertSame($second['creation'] + 30 * 60, $second['expiresAt']);
+	}
+
+	public function testExpiryFollowsTheTimeoutSetting(): void {
+		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('locked.txt', 'AAA');
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::USER1));
+
+		[$lock] = $this->controller()->index()->getData()['locks'];
+		self::assertNull($lock['expiresAt']);
+
+		$this->setLockTimeoutMinutes(30);
+		[$lock] = $this->controller()->index()->getData()['locks'];
+		self::assertSame($lock['creation'] + 30 * 60, $lock['expiresAt']);
 	}
 
 	public function testPathIsTheOneTheLockOwnerSees(): void {
