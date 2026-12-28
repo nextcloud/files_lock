@@ -78,13 +78,51 @@ class AdminControllerTest extends LockTestCase {
 		self::assertCount(2, $data['locks']);
 		[$second, $first] = $data['locks'];
 		self::assertSame($file->getId(), $first['fileId']);
-		self::assertSame('files/locked.txt', $first['path']);
+		self::assertSame('/' . self::USER1 . '/files/locked.txt', $first['path']);
 		self::assertSame(self::USER1, $first['userId']);
 		self::assertSame(ILock::TYPE_USER, $first['type']);
 		self::assertNull($first['expiresAt']);
 		self::assertArrayNotHasKey('token', $first);
 		self::assertSame(self::USER2, $second['userId']);
 		self::assertSame($second['creation'] + 30 * 60, $second['expiresAt']);
+	}
+
+	public function testPathIsTheOneTheLockOwnerSees(): void {
+		$shared = $this->sharedFile('notes.md');
+		$folder = $this->loginAndGetUserFolder(self::USER1)->newFolder('folder');
+		$nested = $folder->newFile('nested.md', 'AAA');
+		$this->shareWith($folder, self::USER1, self::USER2);
+		$this->loginAndGetUserFolder(self::USER2)->get('notes.md')->move('/' . self::USER2 . '/files/renamed.md');
+		$own = $this->loginAndGetUserFolder(self::USER2)->newFile('notes.md', 'AAA');
+		foreach ([$shared, $nested, $own] as $file) {
+			$this->storeLock($file->getId(), self::USER2);
+		}
+
+		$locks = $this->controller()->index()->getData()['locks'];
+
+		self::assertSame([
+			$own->getId() => '/' . self::USER2 . '/files/notes.md',
+			$nested->getId() => '/' . self::USER2 . '/files/folder/nested.md',
+			$shared->getId() => '/' . self::USER2 . '/files/renamed.md',
+		], array_column($locks, 'path', 'fileId'));
+	}
+
+	public function testPathFallsBackToTheStoragePath(): void {
+		$file = $this->loginAndGetUserFolder(self::USER1)->newFile('app.md', 'AAA');
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_APP, 'text'));
+		$private = $this->loginAndGetUserFolder(self::USER1)->newFile('private.md', 'AAA');
+		$this->storeLock($private->getId(), self::USER2);
+
+		$locks = $this->controller()->index()->getData()['locks'];
+
+		self::assertSame(['files/private.md', 'files/app.md'], array_column($locks, 'path'));
+	}
+
+	public function testPathIsNullForTheRootOfAStorage(): void {
+		$root = $this->loginAndGetUserFolder(self::USER1)->getStorage()->getCache()->getId('');
+		$this->storeLock($root, 'nobody');
+
+		self::assertSame([null], array_column($this->controller()->index()->getData()['locks'], 'path'));
 	}
 
 	public function testPagesFollowTheCursor(): void {

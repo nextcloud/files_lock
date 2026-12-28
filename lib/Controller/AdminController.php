@@ -20,7 +20,10 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Files\Cache\ICacheEntry;
 use OCP\Files\Cache\IFileAccess;
+use OCP\Files\Config\IUserMountCache;
+use OCP\Files\Lock\ILock;
 use OCP\Files\NotFoundException;
 use OCP\IRequest;
 
@@ -32,6 +35,7 @@ class AdminController extends OCSController {
 		private readonly LocksRequest $locksRequest,
 		private readonly LockService $lockService,
 		private readonly IFileAccess $fileAccess,
+		private readonly IUserMountCache $userMountCache,
 		private readonly ITimeFactory $timeFactory,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -60,10 +64,10 @@ class AdminController extends OCSController {
 		$files = $this->fileAccess->getByFileIds(array_map(static fn (FileLock $lock): int => $lock->getFileId(), $locks));
 
 		return new DataResponse([
-			'locks' => array_map(static fn (FileLock $lock): array => [
+			'locks' => array_map(fn (FileLock $lock): array => [
 				'id' => $lock->getId(),
 				'fileId' => $lock->getFileId(),
-				'path' => isset($files[$lock->getFileId()]) ? $files[$lock->getFileId()]->getPath() : null,
+				'path' => isset($files[$lock->getFileId()]) ? $this->getDisplayPath($lock, $files[$lock->getFileId()]) : null,
 				'userId' => $lock->getOwner(),
 				'displayName' => $lock->getDisplayName(),
 				'type' => $lock->getType(),
@@ -72,6 +76,23 @@ class AdminController extends OCSController {
 			], $locks),
 			'next' => $hasMore ? $locks[array_key_last($locks)]->getId() : null,
 		]);
+	}
+
+	/**
+	 * The path as the lock owner sees it, because the path inside the storage is
+	 * the same for equally named files in different homes or team folders.
+	 * App locks have no user to resolve it for.
+	 */
+	private function getDisplayPath(FileLock $lock, ICacheEntry $file): ?string {
+		if ($lock->getType() !== ILock::TYPE_APP) {
+			$mounts = $this->userMountCache->getMountsForFileId($lock->getFileId(), $lock->getOwner());
+			if ($mounts !== []) {
+				// the mount point of a single shared file ends with a slash
+				return rtrim($mounts[0]->getPath(), '/');
+			}
+		}
+		// empty for the root of a storage, like a single file from a federated share
+		return $file->getPath() ?: null;
 	}
 
 	/**

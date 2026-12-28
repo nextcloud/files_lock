@@ -338,7 +338,7 @@ Requires an admin or a member of a group the "File locks" admin setting is deleg
 
 #### Success
 
-Locks are ordered newest first (by lock id). `next` is the `before` value for the following page, `null` on the last page. `path` is the path of the file inside its storage, `null` when the file no longer exists. `expiresAt` is a Unix timestamp, `null` for locks that do not expire. Lock tokens are not returned.
+Locks are ordered newest first (by lock id). `next` is the `before` value for the following page, `null` on the last page. `path` is the path of the file as the lock owner sees it, starting with their user id. For app locks, or when the owner no longer has access, it is the path inside the storage. It is `null` when the file no longer exists or has no path, like an app lock on a single file from a federated share. `expiresAt` is a Unix timestamp, `null` for locks that do not expire. Lock tokens are not returned.
 
 ```json
 {
@@ -349,7 +349,7 @@ Locks are ordered newest first (by lock id). `next` is the `before` value for th
         {
           "id": 12,
           "fileId": 123,
-          "path": "files/Documents/report.odt",
+          "path": "/alice/files/Documents/report.odt",
           "userId": "alice",
           "displayName": "Alice",
           "type": 0,
