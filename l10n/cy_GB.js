@@ -1,6 +1,8 @@
 OC.L10N.register(
     "files_lock",
     {
+    "App" : "Ap",
+    "File" : "Ffeil",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

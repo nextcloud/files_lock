@@ -4,6 +4,10 @@ OC.L10N.register(
     "Desktop client" : "Cliente de escritorio",
     "iOS client" : "Cliente iOS",
     "Android client" : "Cliente Android",
+    "App" : "Aplicación",
+    "File" : "Archivo",
+    "Expires" : "Expira",
+    "Actions" : "Acciones",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

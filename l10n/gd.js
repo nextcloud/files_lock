@@ -1,6 +1,8 @@
 OC.L10N.register(
     "files_lock",
     {
+    "File" : "Faidhle",
+    "Type" : "Seòrsa",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

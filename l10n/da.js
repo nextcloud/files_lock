@@ -12,6 +12,8 @@ OC.L10N.register(
     "Temporary files lock" : "Midlertidig låsning af filer",
     "Temporary lock your files" : "Lås dine filer midlertidigt",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Lad brugerne låse deres filer midlertidigt for at undgå konflikter, når de arbejder på delte filer.",
+    "App" : "App",
+    "File" : "Fil",
     "Manually locked by {user}" : "Låst manuelt af {user}",
     "Locked by editing online in {app}" : "Låst, fordi den redigeres online i {app}",
     "Automatically locked by {user}" : "Låst automatisk af {user}",

@@ -10,6 +10,8 @@
     "Temporary files lock" : "Dočasný zámek souborů",
     "Temporary lock your files" : "Dočasně zamykejte své soubory",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Umožňuje vašim uživatelům dočasně uzamykat své soubory a vyhýbat se tak konfliktům při práci na sdílených souborech.",
+    "App" : "Aplikace",
+    "File" : "Soubor",
     "Manually locked by {user}" : "Ručně uzamkl(a) {user}",
     "Locked by editing online in {app}" : "Uzamčeno upravováním online v {app}",
     "Automatically locked by {user}" : "Automaticky uzamkl(a) {user}",

@@ -9,6 +9,13 @@ OC.L10N.register(
     "Temporary files lock" : "Bloqueo temporal de archivos ",
     "Temporary lock your files" : "Bloquea temporalmente tus archivos",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Permite a tus usuarios bloquear temporalmente sus archivos para evitar conflictos mientras trabajan en archivos compartidos.",
+    "Manual" : "Manual",
+    "App" : "Aplicación",
+    "File" : "Archivo",
+    "Type" : "Tipo",
+    "Locked" : "Bloqueado",
+    "Expires" : "Expira",
+    "Actions" : "Acciones",
     "Unlock file" : "Desbloquear archivo",
     "Lock file" : "Bloquear archivo"
 },
