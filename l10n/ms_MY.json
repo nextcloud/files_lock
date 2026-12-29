@@ -1,4 +1,8 @@
 { "translations": {
+    "File" : "Fail",
+    "Type" : "Jenis",
+    "Actions" : "Tindakan",
+    "Never" : "Tidak pernah",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },"pluralForm" :"nplurals=1; plural=0;"

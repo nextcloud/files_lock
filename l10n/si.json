@@ -1,5 +1,8 @@
 { "translations": {
     "Android client" : "ඇන්ඩ්‍රොයිඩ් අනුග්‍රාහකය",
+    "App" : "යෙදුම",
+    "File" : "ගොනුව",
+    "Actions" : "ක්‍රියාමාර්ග",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
