@@ -4,6 +4,10 @@ OC.L10N.register(
     "Desktop client" : "Cliente de Scriptorio",
     "iOS client" : "Cliente iOS",
     "Android client" : "Cliente Android",
+    "File" : "File",
+    "Type" : "Typo",
+    "Actions" : "Actiones",
+    "Never" : "Nunquam",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },
