@@ -12,6 +12,8 @@ OC.L10N.register(
     "Temporary files lock" : "Blocatge temporal dels fitxers",
     "Temporary lock your files" : "Bloqueu temporalment els fitxers",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Permeteu als usuaris blocar temporalment els fitxers per a evitar conflictes en treballar en fitxers compartits.",
+    "App" : "Aplicació",
+    "File" : "Fitxer",
     "Manually locked by {user}" : "Blocat manualment per {user}",
     "Locked by editing online in {app}" : "Blocat per l'edició en línia a {app}",
     "Automatically locked by {user}" : "Blocat automàticament per {user}",
