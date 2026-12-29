@@ -297,6 +297,17 @@ class LockFeatureTest extends TestCase {
 		self::assertNotEmpty($deprecated);
 	}
 
+	/**
+	 * Reading the wall clock here instead would race the clock tests mock in.
+	 */
+	public function testLockCreationUsesTheInjectedClock(): void {
+		$this->time = strtotime('2000-01-01T00:00:00+00:00');
+		$file = $this->loginAndGetUserFolder(self::TEST_USER1)->newFile('test-file-creation-clock', 'AAA');
+		$lock = $this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+
+		self::assertSame($this->time, $lock->getCreatedAt());
+	}
+
 	public function testRemoveLocks(): void {
 		$service = \OCP\Server::get(LockService::class);
 		\OCP\Server::get(IConfig::class)->setAppValue(Application::APP_ID, ConfigService::LOCK_TIMEOUT, 30);
@@ -548,6 +559,7 @@ class LockFeatureTest extends TestCase {
 		$folder->delete('test-file2');
 		$folder->delete('test-file3');
 		$folder->delete('test-file-infinite');
+		$folder->delete('test-file-creation-clock');
 		$folder->delete('test-file_public');
 	}
 }

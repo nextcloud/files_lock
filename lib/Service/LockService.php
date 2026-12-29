@@ -180,7 +180,6 @@ class LockService {
 		} catch (LockNotFoundException $e) {
 			$lock = FileLock::fromLockScope($lockScope, $this->configService->getTimeoutSeconds());
 			$this->generateToken($lock);
-			$lock->setCreation(time());
 			$this->logger->notice('locking file', ['fileLock' => $lock]);
 			$this->injectMetadata($lock);
 			$this->locksRequest->save($lock);
