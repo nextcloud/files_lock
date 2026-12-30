@@ -208,7 +208,7 @@ curl -X UNLOCK \
 #### Headers
 
 - `X-User-Lock`: Handle the request through the Files Lock API instead of the native WebDAV lock-token flow.
-- `X-User-Lock-Type`: The requested lock type. To release a user-owned or app-owned lock, use the same type that was used to create it. When omitted, it defaults to `0`.
+- `X-User-Lock-Type`: The requested lock type. To release an app-owned lock, use the same type that was used to create it. The owner of a user-owned lock can release it with type `0` or `2`. When omitted, it defaults to `0`.
 
 #### Response
 
