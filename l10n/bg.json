@@ -7,6 +7,15 @@
     "Temporary files lock" : "Заключване на временните файлове ",
     "Temporary lock your files" : "Временно заключване на файлове ви",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Позволете на вашите потребители да заключват временно своите файлове, за да избегнат конфликти, докато работят върху споделени файлове.",
+    "App" : "Приложение",
+    "File" : "Файл",
+    "Type" : "Тип",
+    "Locked" : "Заключено",
+    "Expires" : "Изтича",
+    "Actions" : "Действия",
+    "Never" : "Никога",
+    "Previous page" : "Предишна страница",
+    "Next page" : "Следваща страница",
     "Unlock file" : "Отключване на файл",
     "Lock file" : "Заключване на файл"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"

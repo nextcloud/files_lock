@@ -6,6 +6,8 @@
     "File" : "Archivo",
     "Type" : "Tipo",
     "Expires" : "Expira",
+    "Actions" : "Acciones",
+    "Never" : "Nunca",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },"pluralForm" :"nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"
