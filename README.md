@@ -80,6 +80,8 @@ By default, files are locked indefinitely.
 
 Locks owned by a user are removed when the account is disabled or deleted, and when a share is removed and the user can no longer access the locked file. App-owned locks are not affected.
 
+The lock of a file is removed when the file is deleted or moved to the trash bin. When a folder is deleted, locks of the files inside it are kept.
+
 When unlocking an app-owned lock, provide a user ID that has access to the file:
 
 `occ files:lock --unlock <fileId> <userId>`
