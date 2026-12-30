@@ -7,6 +7,8 @@ OC.L10N.register(
     "App" : "Aplicación",
     "File" : "Archivo",
     "Type" : "Escribir",
+    "Actions" : "Acciones",
+    "Never" : "Nunca",
     "Unlock file" : "Desbloquear archivo",
     "Lock file" : "Bloquear archivo"
 },

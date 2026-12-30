@@ -8,6 +8,8 @@ OC.L10N.register(
     "File" : "Archivo",
     "Type" : "Tipo",
     "Expires" : "Expira",
+    "Actions" : "Acciones",
+    "Never" : "Nunca",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

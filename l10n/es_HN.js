@@ -9,6 +9,8 @@ OC.L10N.register(
     "Type" : "Tipo",
     "Expires" : "Expira",
     "Actions" : "Acciones",
+    "Never" : "Nunca",
+    "Unlock" : "Desbloquear",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },
