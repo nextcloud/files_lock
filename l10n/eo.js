@@ -8,6 +8,9 @@ OC.L10N.register(
     "App" : "Aplikaĵo",
     "File" : "Dosiero",
     "Type" : "Tipo",
+    "Expires" : "Senvalidiĝo",
+    "Actions" : "Agoj",
+    "Never" : "Neniam",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

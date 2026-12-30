@@ -2,6 +2,8 @@ OC.L10N.register(
     "files_lock",
     {
     "Desktop client" : "Desktop klijent",
+    "File" : "Datoteka",
+    "Actions" : "Radnje",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

@@ -3,6 +3,8 @@ OC.L10N.register(
     {
     "App" : "Ap",
     "File" : "Ffeil",
+    "Type" : "Math",
+    "Actions" : "Gweithredoedd",
     "Unlock file" : "Unlock file",
     "Lock file" : "Lock file"
 },

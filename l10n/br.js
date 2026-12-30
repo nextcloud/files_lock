@@ -5,6 +5,11 @@ OC.L10N.register(
     "Temporary files lock" : "Restr prennet amzeriel",
     "Temporary lock your files" : "Prennan amzeriel o restroù",
     "Allow your users to temporary lock their files to avoid conflicts while working on shared files." : "Aotreit ho implijourien da brennañ evit ur pennad o restroù evit ampech kudennoù pa labouront war restroù rannet.",
+    "File" : "Restr",
+    "Type" : "Seurt",
+    "Actions" : "Oberoù",
+    "Never" : "James",
+    "Unlock" : "Digeriñ",
     "Unlock file" : "Dibrennan ar restr",
     "Lock file" : "Prennan ar restr"
 },

@@ -5,6 +5,11 @@ OC.L10N.register(
     "iOS client" : "Veceru pa iOS",
     "Android client" : "Veceru p'Android",
     "Manual" : "Manual",
+    "App" : "Aplicación",
+    "File" : "Ficheru",
+    "Type" : "Tipu",
+    "Actions" : "Aiciones",
+    "Never" : "Enxamás",
     "Unlock file" : "Desbloquiar el ficheru",
     "Lock file" : "Lock file"
 },
