@@ -8,6 +8,7 @@
 use OC\Files\Lock\LockManager;
 use OC\Files\View;
 use OCA\DAV\Connector\Sabre\File as DavFile;
+use OCA\Files_Trashbin\Trash\ITrashManager;
 use OCA\FilesLock\AppInfo\Application;
 use OCA\FilesLock\ConfigLexicon;
 use OCA\FilesLock\DAV\LockBackend;
@@ -61,6 +62,8 @@ class LockFeatureTest extends TestCase {
 		'etag_test',
 		'test-expired-lock-is-deprecated',
 		'test-expired-lock-is-deprecated-2',
+		'test-folder-share',
+		'test-file-trash',
 	];
 
 	protected LockManager $lockManager;
@@ -134,6 +137,35 @@ class LockFeatureTest extends TestCase {
 			->get('test-file');
 		$file->putContent('EEE');
 		self::assertEquals('EEE', $file->getContent());
+	}
+
+	public function testLockUserSharedFromSubfolder(): void {
+		$file = $this->loginAndGetUserFolder(self::TEST_USER1)
+			->newFolder('test-folder-share')
+			->newFile('test-file-subfolder', 'AAA');
+		$this->shareFileWithUser($file, self::TEST_USER1, self::TEST_USER2);
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+
+		$this->expectException(ManuallyLockedException::class);
+		$this->loginAndGetUserFolder(self::TEST_USER2)
+			->get('test-file-subfolder')
+			->putContent('BBB');
+	}
+
+	public function testLockUserTrashedFileCanBeRemoved(): void {
+		$file = $this->loginAndGetUserFolder(self::TEST_USER1)
+			->newFile('test-file-trash', 'AAA');
+		$this->lockManager->lock(new LockContext($file, ILock::TYPE_USER, self::TEST_USER1));
+		$file->delete();
+		self::logout();
+
+		$user = \OCP\Server::get(IUserManager::class)->get(self::TEST_USER1);
+		$trashManager = \OCP\Server::get(ITrashManager::class);
+		foreach ($trashManager->listTrashRoot($user) as $item) {
+			$trashManager->removeItem($item);
+		}
+
+		self::assertSame([], $trashManager->listTrashRoot($user));
 	}
 
 	public function testLockEtag(): void {

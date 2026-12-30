@@ -44,21 +44,6 @@ class FileService {
 	}
 
 	/**
-	 *
-	 * @throws NotFoundException
-	 */
-	public function getFileFromPath(string $userId, string $path): Node {
-		if (!str_starts_with($path, 'files/')) {
-			throw new NotFoundException();
-		}
-
-		$path = '/' . substr($path, 6);
-
-		return $this->rootFolder->getUserFolder($userId)
-			->get($path);
-	}
-
-	/**
 	 * @throws NotFoundException
 	 */
 	public function getFileFromUri(string $uri): Node {
