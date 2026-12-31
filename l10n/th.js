@@ -17,7 +17,7 @@ OC.L10N.register(
     "Older than 1 day" : "นานกว่า 1 วัน",
     "Older than 7 days" : "นานกว่า 7 วัน",
     "Older than 30 days" : "นานกว่า 30 วัน",
-    "Manual" : "แมนนวล",
+    "Manual" : "ด้วยตนเอง",
     "App" : "แอป",
     "Client" : "ไคลเอ็นต์",
     "Could not load the locked files" : "ไม่สามารถโหลดไฟล์ที่ถูกล็อกได้",
