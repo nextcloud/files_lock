@@ -16,6 +16,7 @@ OC.L10N.register(
     "Locked" : "Bloqueado",
     "Expires" : "Expira",
     "Actions" : "Acciones",
+    "Never" : "Nunca",
     "Unlock file" : "Desbloquear archivo",
     "Lock file" : "Bloquear archivo"
 },
