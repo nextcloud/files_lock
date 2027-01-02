@@ -26,6 +26,7 @@ use OCP\Files\Lock\LockContext;
 use OCP\Files\Lock\OwnerLockedException;
 use OCP\Files\Node;
 use OCP\IUserSession;
+use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\Exception\LockTokenMatchesRequestUri;
 use Sabre\DAV\INode;
 use Sabre\DAV\Locks\Plugin as SabreLockPlugin;
@@ -183,6 +184,27 @@ class LockPlugin extends SabreLockPlugin {
 		});
 	}
 
+	/**
+	 * @param mixed $conditions
+	 */
+	#[\Override]
+	public function validateTokens(RequestInterface $request, &$conditions): void {
+		if ($this->userSession->getUser() === null) {
+			// Locks acknowledged for public link requests are not stored, so their
+			// tokens cannot be looked up. Accept them like FakeLockerPlugin does.
+			foreach ($conditions as &$condition) {
+				foreach ($condition['tokens'] as &$token) {
+					if (str_starts_with((string)$token['token'], 'opaquelocktoken:')) {
+						$token['validToken'] = true;
+					}
+				}
+			}
+			return;
+		}
+
+		parent::validateTokens($request, $conditions);
+	}
+
 	#[\Override]
 	public function httpLock(RequestInterface $request, ResponseInterface $response) {
 		if ($request->getHeader('X-User-Lock')) {
@@ -190,12 +212,13 @@ class LockPlugin extends SabreLockPlugin {
 			$lockType = (int)($request->getHeader('X-User-Lock-Type') ?? ILock::TYPE_USER);
 			$response->setHeader('Content-Type', 'application/xml; charset=utf-8');
 
+			if ($this->userSession->getUser() === null) {
+				throw new Forbidden('An authenticated user is required');
+			}
+
 			$file = $this->fileService->getFileFromAbsoluteUri($this->server->getRequestUri());
 
 			$user = $this->userSession->getUser();
-			if ($user === null) {
-				throw new \LogicException('User not logged in');
-			}
 
 			try {
 				$lockInfo = $this->lockService->lock(new LockContext(
@@ -231,6 +254,10 @@ class LockPlugin extends SabreLockPlugin {
 			$lockType = (int)($request->getHeader('X-User-Lock-Type') ?? ILock::TYPE_USER);
 			$response->setHeader('Content-Type', 'application/xml; charset=utf-8');
 
+			if ($this->userSession->getUser() === null) {
+				throw new Forbidden('An authenticated user is required');
+			}
+
 			$file = $this->fileService->getFileFromAbsoluteUri($this->server->getRequestUri());
 
 			try {
@@ -264,6 +291,14 @@ class LockPlugin extends SabreLockPlugin {
 				);
 			}
 
+			return false;
+		}
+
+		if ($this->userSession->getUser() === null) {
+			// Nothing was stored by the matching LOCK, and locks of other users
+			// must not be released by public link requests.
+			$response->setStatus(Http::STATUS_NO_CONTENT);
+			$response->setHeader('Content-Length', '0');
 			return false;
 		}
 
